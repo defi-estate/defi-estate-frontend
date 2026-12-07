@@ -1,14 +1,8 @@
 import { z } from "zod";
+import { PROPERTY_TYPES } from "../types/property";
 
-export const propertyTypeSchema = z.enum([
-  "residential",
-  "commercial",
-  "industrial",
-  "land",
-  "mixed",
-]);
-
-export type PropertyType = z.infer<typeof propertyTypeSchema>;
+/** Kept in lockstep with PROPERTY_TYPES so the schema and the type cannot drift. */
+export const propertyTypeSchema = z.enum(PROPERTY_TYPES);
 
 export const createPropertySchema = z.object({
   name: z
