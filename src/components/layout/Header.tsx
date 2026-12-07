@@ -1,32 +1,29 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, useState, useTransition } from 'react';
+import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
+import clsx from 'clsx';
 import { Landmark, Menu, Moon, Sun, X } from 'lucide-react';
 import { ConnectWallet } from '@/components/wallet/ConnectWallet';
+import { Link, localeNames, routing, usePathname, useRouter, type Locale } from '@/i18n/routing';
 
-const LOCALES = [
-  { code: 'en', label: 'English' },
-  { code: 'es', label: 'Español' },
+const NAV_ITEMS = [
+  { href: '/properties', key: 'properties' },
+  { href: '/portfolio', key: 'portfolio' },
 ] as const;
 
-export function Header() {
-  const t = useTranslations('nav');
-  const locale = useLocale();
-  const pathname = usePathname();
-  const router = useRouter();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+type Theme = 'light' | 'dark';
+
+function useTheme(): [Theme, () => void] {
+  const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
-    const current = document.documentElement.dataset.theme;
-    setTheme(current === 'light' ? 'light' : 'dark');
+    setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
   }, []);
 
-  function toggleTheme() {
-    const next = theme === 'light' ? 'dark' : 'light';
+  function toggle() {
+    const next: Theme = theme === 'light' ? 'dark' : 'light';
     document.documentElement.dataset.theme = next;
     try {
       localStorage.setItem('theme', next);
@@ -36,31 +33,46 @@ export function Header() {
     setTheme(next);
   }
 
-  function switchLocale(nextLocale: string) {
-    if (nextLocale === locale) return;
-    const segments = (pathname ?? '/').split('/');
-    // pathname includes the current locale as the first segment
-    if (segments.length > 1 && LOCALES.some((l) => l.code === segments[1])) {
-      segments[1] = nextLocale;
-    } else {
-      segments.splice(1, 0, nextLocale);
-    }
-    const nextPath = segments.join('/') || `/${nextLocale}`;
-    router.push(nextPath);
+  return [theme, toggle];
+}
+
+export function Header() {
+  const t = useTranslations('nav');
+  const locale = useLocale();
+  const pathname = usePathname();
+  const params = useParams();
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, toggleTheme] = useTheme();
+
+  // Close the mobile menu after navigating.
+  useEffect(() => {
     setMenuOpen(false);
+  }, [pathname]);
+
+  function switchLocale(nextLocale: Locale) {
+    if (nextLocale === locale) return;
+    startTransition(() => {
+      // usePathname() returns the path without the locale prefix, and params
+      // fill in dynamic segments such as /properties/[id].
+      router.replace(
+        // @ts-expect-error -- params always match the current pathname.
+        { pathname, params },
+        { locale: nextLocale },
+      );
+    });
+  }
+
+  function isActive(href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   return (
-    <header className="border-border border-b">
-      <a
-        href="#main-content"
-        className="focus:bg-surface focus:text-text focus:ring-primary sr-only rounded-md px-4 py-2 text-sm font-medium focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:ring-2 focus:outline-none"
-      >
-        {t('skipToContent')}
-      </a>
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
+    <header className="border-border bg-bg/90 sticky top-0 z-40 border-b backdrop-blur">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Link
-          href={`/${locale}`}
+          href="/"
           className="focus-visible:ring-primary flex items-center gap-2 font-semibold focus-visible:rounded-md focus-visible:ring-2 focus-visible:outline-none"
         >
           <Landmark className="text-primary h-5 w-5" aria-hidden />
@@ -75,34 +87,30 @@ export function Header() {
           aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          {menuOpen ? (
-            <X className="h-5 w-5" aria-hidden />
-          ) : (
-            <Menu className="h-5 w-5" aria-hidden />
-          )}
+          {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>
 
         <nav
           id="primary-navigation"
           aria-label={t('primary')}
-          className={`${
-            menuOpen ? 'flex' : 'hidden'
-          } absolute inset-x-0 top-full z-40 flex-col gap-4 border-b border-border bg-background px-4 py-4 text-sm md:static md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:bg-transparent md:p-0`}
+          className={clsx(
+            menuOpen ? 'flex' : 'hidden',
+            'border-border bg-bg absolute inset-x-0 top-full flex-col gap-4 border-b px-4 py-4 text-sm md:static md:flex md:flex-row md:items-center md:gap-6 md:border-0 md:bg-transparent md:p-0',
+          )}
         >
-          <Link
-            href={`/${locale}/properties`}
-            className="text-muted hover:text-text focus-visible:ring-primary rounded-md focus-visible:ring-2 focus-visible:outline-none"
-            onClick={() => setMenuOpen(false)}
-          >
-            {t('properties')}
-          </Link>
-          <Link
-            href={`/${locale}/portfolio`}
-            className="text-muted hover:text-text focus-visible:ring-primary rounded-md focus-visible:ring-2 focus-visible:outline-none"
-            onClick={() => setMenuOpen(false)}
-          >
-            Portfolio
-          </Link>
+          {NAV_ITEMS.map(({ href, key }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={isActive(href) ? 'page' : undefined}
+              className={clsx(
+                'hover:text-text focus-visible:ring-primary rounded-md focus-visible:ring-2 focus-visible:outline-none',
+                isActive(href) ? 'text-text font-medium' : 'text-muted',
+              )}
+            >
+              {t(key)}
+            </Link>
+          ))}
 
           <div className="flex items-center gap-2">
             <label htmlFor="locale-switcher" className="sr-only">
@@ -111,29 +119,30 @@ export function Header() {
             <select
               id="locale-switcher"
               value={locale}
-              onChange={(event) => switchLocale(event.target.value)}
+              disabled={isPending}
+              onChange={(event) => switchLocale(event.target.value as Locale)}
               className="border-border bg-surface text-text focus-visible:ring-primary rounded-md border px-2 py-1 text-sm focus-visible:ring-2 focus-visible:outline-none"
             >
-              {LOCALES.map(({ code, label }) => (
+              {routing.locales.map((code) => (
                 <option key={code} value={code}>
-                  {label}
+                  {localeNames[code]}
                 </option>
               ))}
             </select>
-          </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="focus-visible:ring-primary text-muted hover:text-text inline-flex items-center justify-center rounded-md p-2 focus-visible:ring-2 focus-visible:outline-none"
-            aria-label={theme === 'light' ? t('switchToDark') : t('switchToLight')}
-          >
-            {theme === 'light' ? (
-              <Moon className="h-5 w-5" aria-hidden />
-            ) : (
-              <Sun className="h-5 w-5" aria-hidden />
-            )}
-          </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="focus-visible:ring-primary text-muted hover:text-text inline-flex items-center justify-center rounded-md p-2 focus-visible:ring-2 focus-visible:outline-none"
+              aria-label={theme === 'light' ? t('switchToDark') : t('switchToLight')}
+            >
+              {theme === 'light' ? (
+                <Moon className="h-5 w-5" aria-hidden />
+              ) : (
+                <Sun className="h-5 w-5" aria-hidden />
+              )}
+            </button>
+          </div>
 
           <ConnectWallet />
         </nav>
