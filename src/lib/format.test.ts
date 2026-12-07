@@ -1,13 +1,42 @@
 import { describe, expect, it } from 'bun:test';
-import { formatBps, formatUsdCents, shortenAddress } from './format';
+import {
+  dollarsToCents,
+  formatBps,
+  formatDateTime,
+  formatNumber,
+  formatUsdCents,
+  shortenAddress,
+} from './format';
 
 describe('format helpers', () => {
   it('formats USD cents', () => {
     expect(formatUsdCents(500_000)).toBe('$5,000.00');
+    expect(formatUsdCents(0)).toBe('$0.00');
+  });
+
+  it('formats USD cents for other locales', () => {
+    expect(formatUsdCents(500_000, 'es')).toContain('5000,00');
   });
 
   it('formats basis points as a percentage', () => {
     expect(formatBps(750)).toBe('7.50%');
+    expect(formatBps(0)).toBe('0.00%');
+  });
+
+  it('formats plain numbers and bigints with grouping', () => {
+    expect(formatNumber(1234567)).toBe('1,234,567');
+    expect(formatNumber(10_000n)).toBe('10,000');
+  });
+
+  it('formats valid timestamps and passes invalid ones through', () => {
+    expect(formatDateTime('2026-03-01T09:30:00.000Z')).toContain('2026');
+    expect(formatDateTime('not a date')).toBe('not a date');
+  });
+
+  it('converts dollars to cents without float drift', () => {
+    expect(dollarsToCents(19.99)).toBe(1999);
+    expect(dollarsToCents('0.1')).toBe(10);
+    expect(dollarsToCents('abc')).toBeNaN();
   });
 
   it('shortens Stellar addresses', () => {
