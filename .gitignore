@@ -110,3 +110,9 @@ target/
 test_snapshots/
 
 
+
+# Generated reports and builds
+/storybook-static
+/playwright-report
+/test-results
+/.lighthouseci
