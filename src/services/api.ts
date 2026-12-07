@@ -1,129 +1,165 @@
-import type { ApiResponse, Paginated, Property } from '@/shared';
+/**
+ * Typed client for defi-estate-backend. Every call resolves to a Result instead
+ * of throwing, so pages can render an error state without try/catch.
+ */
+import type {
+  ApiResponse,
+  CreatePropertyInput,
+  Paginated,
+  Property,
+  PropertyType,
+  TransactionHistoryItem,
+} from '@/shared';
 import { env } from '@/lib/env';
+import { MOCK_HISTORY, MOCK_PROPERTIES } from './mock-data';
 
-export type TransactionHistoryType = 'transfer' | 'mint' | 'yield_claim';
+export type Result<T> = { ok: true; data: T } | { ok: false; message: string; status?: number };
 
-export interface TransactionHistoryItem {
-  id: string;
-  type: TransactionHistoryType;
-  propertyId: string;
-  propertyName: string;
-  amount: string;
-  date: string;
-  txHash: string;
+export const DEFAULT_PAGE_SIZE = 12;
+
+function useMockApi(): boolean {
+  return (
+    process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' || process.env.LHCI_MOCK_API === 'true'
+  );
 }
 
-const API_URL = env.NEXT_PUBLIC_API_URL;
-
-const USE_MOCK_API =
-  process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' || process.env.LHCI_MOCK_API === 'true';
-
-const MOCK_PROPERTIES: Property[] = [
-  {
-    id: '1',
-    name: 'Sunset Apartments',
-    city: 'Lisbon',
-    type: 'apartment',
-    yieldBps: 650,
-    tokenContractId: 'mock-token-1',
-  } as Property,
-  {
-    id: '2',
-    name: 'Harbor Offices',
-    city: 'Porto',
-    type: 'office',
-    yieldBps: 720,
-    tokenContractId: 'mock-token-2',
-  } as Property,
-];
-
-function mockListProperties(options: ListPropertiesOptions): Paginated<Property> {
-  const { page = 1, city, type, minYieldBps } = options;
-  const filtered = MOCK_PROPERTIES.filter((p) => {
-    if (city !== undefined && city !== '' && p.city !== city) return false;
-    if (type !== undefined && type !== '' && p.type !== type) return false;
-    if (minYieldBps !== undefined && p.yieldBps < minYieldBps) return false;
-    return true;
-  });
-  return { items: filtered, page, total: filtered.length, pageSize: filtered.length };
+function apiUrl(path: string): string {
+  return `${env.NEXT_PUBLIC_API_URL.replace(/\/$/, '')}${path}`;
 }
 
-function mockGetProperty(id: string): Property | undefined {
-  return MOCK_PROPERTIES.find((p) => p.id === id);
+function isApiResponse<T>(body: unknown): body is ApiResponse<T> {
+  return typeof body === 'object' && body !== null && 'success' in body;
 }
 
-export type Result<T> = { ok: true; data: T } | { ok: false; message: string };
+/**
+ * Fetches a backend endpoint and unwraps the `{ success, data | error }`
+ * envelope. Non-JSON bodies and HTTP errors become `{ ok: false }` results.
+ */
+export async function request<T>(path: string, init: RequestInit = {}): Promise<Result<T>> {
+  let res: Response;
+  try {
+    res = await fetch(apiUrl(path), {
+      cache: 'no-store',
+      ...init,
+      headers: {
+        Accept: 'application/json',
+        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+        ...init.headers,
+      },
+    });
+  } catch (err) {
+    return { ok: false, message: err instanceof Error ? err.message : 'Network error' };
+  }
+
+  let body: unknown = null;
+  try {
+    body = await res.json();
+  } catch {
+    // Fall through: handled below as an unexpected response.
+  }
+
+  if (isApiResponse<T>(body)) {
+    return body.success
+      ? { ok: true, data: body.data }
+      : { ok: false, message: body.error.message, status: res.status };
+  }
+  return {
+    ok: false,
+    status: res.status,
+    message: res.ok ? 'Unexpected response from the server' : `Request failed (${res.status})`,
+  };
+}
+
+function paginate<T>(items: T[], page: number, pageSize: number): Paginated<T> {
+  const start = (page - 1) * pageSize;
+  return { items: items.slice(start, start + pageSize), page, pageSize, total: items.length };
+}
+
+// ---------------------------------------------------------------- properties
 
 export interface ListPropertiesOptions {
   page?: number;
+  pageSize?: number;
   city?: string;
-  type?: string;
+  type?: PropertyType;
+  /** Minimum expected yield in basis points (650 = 6.50%). */
   minYieldBps?: number;
 }
 
-export interface TransactionHistoryOptions {
-  page?: number;
+export function filterProperties(
+  properties: Property[],
+  { city, type, minYieldBps }: ListPropertiesOptions,
+): Property[] {
+  const cityQuery = city?.trim().toLowerCase();
+  return properties.filter(
+    (p) =>
+      (!cityQuery || p.location.city.toLowerCase().includes(cityQuery)) &&
+      (!type || p.type === type) &&
+      (minYieldBps === undefined || p.expectedYieldBps >= minYieldBps),
+  );
 }
 
-async function request<T>(path: string): Promise<Result<T>> {
-  try {
-    const res = await fetch(`${API_URL}${path}`, { cache: 'no-store' });
-    const body = (await res.json()) as ApiResponse<T>;
-    return body.success
-      ? { ok: true, data: body.data }
-      : { ok: false, message: body.error.message };
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Unknown error' };
-  }
-}
-
-export function listProperties(
+export async function listProperties(
   options: ListPropertiesOptions = {},
 ): Promise<Result<Paginated<Property>>> {
-  const { page = 1, city, type, minYieldBps } = options;
-  if (USE_MOCK_API) {
-    return Promise.resolve({ ok: true, data: mockListProperties(options) });
+  const { page = 1, pageSize = DEFAULT_PAGE_SIZE, city, type, minYieldBps } = options;
+  if (useMockApi()) {
+    return { ok: true, data: paginate(filterProperties(MOCK_PROPERTIES, options), page, pageSize) };
   }
-  const params = new URLSearchParams();
-  params.set('page', String(page));
-  if (city !== undefined && city !== '') params.set('city', city);
-  if (type !== undefined && type !== '') params.set('type', type);
+
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (city) params.set('city', city);
+  if (type) params.set('type', type);
   if (minYieldBps !== undefined) params.set('minYieldBps', String(minYieldBps));
   return request(`/properties?${params.toString()}`);
 }
 
-export function getProperty(id: string): Promise<Result<Property>> {
-  if (USE_MOCK_API) {
-    const property = mockGetProperty(id);
-    return Promise.resolve(
-      property !== undefined
-        ? { ok: true, data: property }
-        : { ok: false, message: 'Property not found' },
-    );
+export async function getProperty(id: string): Promise<Result<Property>> {
+  if (useMockApi()) {
+    const property = MOCK_PROPERTIES.find((p) => p.id === id);
+    return property
+      ? { ok: true, data: property }
+      : { ok: false, message: 'Property not found', status: 404 };
   }
   return request(`/properties/${encodeURIComponent(id)}`);
 }
 
+/** Operator only. The backend checks the session cookie. */
+export function createProperty(input: CreatePropertyInput): Promise<Result<Property>> {
+  return request('/properties', {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(input),
+  });
+}
+
+// ----------------------------------------------------------------- portfolio
+
 /**
- * Fetches the connected wallet's transaction history (share transfers, mints
- * and yield claims) from the backend indexer.
- *
- * Fallback: until the indexer endpoint exists, the same data can be derived
- * from Soroban RPC by querying contract events (e.g. `getEvents` filtered by
- * the wallet address and the property token contracts) and mapping them into
- * `TransactionHistoryItem`. That path should live behind this function so
- * callers keep the same `Result<Paginated<TransactionHistoryItem>>` shape.
+ * The wallet's share transfers, mints and yield claims from the backend
+ * indexer. Until the indexer exists this could be derived from Soroban
+ * `getEvents`; that fallback belongs here so callers keep the same shape.
  */
-export function getTransactionHistory(
+export async function getTransactionHistory(
   walletAddress: string,
-  options: TransactionHistoryOptions = {},
+  { page = 1, pageSize = 50 }: { page?: number; pageSize?: number } = {},
 ): Promise<Result<Paginated<TransactionHistoryItem>>> {
-  const { page = 1 } = options;
-  const params = new URLSearchParams();
-  params.set('page', String(page));
-  return request(
-    `/portfolio/${encodeURIComponent(walletAddress)}/history?${params.toString()}`,
-  );
+  if (useMockApi()) {
+    return { ok: true, data: paginate(MOCK_HISTORY, page, pageSize) };
+  }
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  return request(`/portfolio/${encodeURIComponent(walletAddress)}/history?${params.toString()}`);
+}
+
+// ------------------------------------------------------------------ operator
+
+export interface CurrentUser {
+  id: string;
+  role: 'investor' | 'operator';
+}
+
+export function getCurrentUser(): Promise<Result<CurrentUser>> {
+  return request('/auth/me', { credentials: 'include' });
 }
 
 export interface KycSubmission {
@@ -137,27 +173,19 @@ export interface KycSubmission {
 }
 
 export function listPendingKyc(): Promise<Result<Paginated<KycSubmission>>> {
-  return request('/operator/kyc?status=pending');
+  return request('/operator/kyc?status=pending', { credentials: 'include' });
 }
 
-async function reviewKyc(
+function reviewKyc(
   id: string,
   action: 'approve' | 'reject',
   note?: string,
 ): Promise<Result<KycSubmission>> {
-  try {
-    const res = await fetch(`${API_URL}/operator/kyc/${encodeURIComponent(id)}/${action}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(note !== undefined && note !== '' ? { note } : {}),
-    });
-    const body = (await res.json()) as ApiResponse<KycSubmission>;
-    return body.success
-      ? { ok: true, data: body.data }
-      : { ok: false, message: body.error.message };
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Unknown error' };
-  }
+  return request(`/operator/kyc/${encodeURIComponent(id)}/${action}`, {
+    method: 'POST',
+    credentials: 'include',
+    body: JSON.stringify(note ? { note } : {}),
+  });
 }
 
 export function approveKyc(id: string, note?: string): Promise<Result<KycSubmission>> {
@@ -166,20 +194,4 @@ export function approveKyc(id: string, note?: string): Promise<Result<KycSubmiss
 
 export function rejectKyc(id: string, note?: string): Promise<Result<KycSubmission>> {
   return reviewKyc(id, 'reject', note);
-}
-
-export async function createProperty(input: unknown): Promise<Result<Property>> {
-  try {
-    const res = await fetch(`${API_URL}/properties`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(input),
-    });
-    const body = (await res.json()) as ApiResponse<Property>;
-    return body.success
-      ? { ok: true, data: body.data }
-      : { ok: false, message: body.error.message };
-  } catch (err) {
-    return { ok: false, message: err instanceof Error ? err.message : 'Unknown error' };
-  }
 }
