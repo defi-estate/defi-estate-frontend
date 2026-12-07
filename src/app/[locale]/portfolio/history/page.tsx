@@ -1,6 +1,5 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowLeft, Download, ExternalLink, Inbox, Wallet } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
@@ -9,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useWallet } from '@/components/wallet/WalletProvider';
+import { useAsyncResult } from '@/hooks/useAsyncResult';
 import { Link } from '@/i18n/routing';
 import { downloadCsv, toCsv } from '@/lib/csv';
 import { formatDateTime } from '@/lib/format';
@@ -21,39 +21,13 @@ const TYPE_VARIANT: Record<TransactionHistoryType, BadgeVariant> = {
   yield_claim: 'warning',
 };
 
-type LoadState =
-  | { state: 'loading' }
-  | { state: 'error'; message: string }
-  | { state: 'ready'; items: TransactionHistoryItem[] };
-
 export default function PortfolioHistoryPage() {
   const t = useTranslations('history');
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const { address, connect, isConnecting } = useWallet();
-  const [load, setLoad] = useState<LoadState>({ state: 'loading' });
-
-  const fetchHistory = useCallback(async (holder: string, isCancelled: () => boolean) => {
-    setLoad({ state: 'loading' });
-    const result = await getTransactionHistory(holder);
-    if (isCancelled()) return;
-    setLoad(
-      result.ok
-        ? { state: 'ready', items: result.data.items }
-        : { state: 'error', message: result.message },
-    );
-  }, []);
-
-  useEffect(() => {
-    if (!address) return;
-    let cancelled = false;
-    void fetchHistory(address, () => cancelled);
-    return () => {
-      cancelled = true;
-    };
-  }, [address, fetchHistory]);
-
-  const items = load.state === 'ready' ? load.items : [];
+  const load = useAsyncResult(address, () => getTransactionHistory(address!));
+  const items: TransactionHistoryItem[] = load.status === 'ready' ? load.data.items : [];
 
   function handleExport() {
     const header = [
@@ -88,7 +62,7 @@ export default function PortfolioHistoryPage() {
         }
       />
     );
-  } else if (load.state === 'loading') {
+  } else if (load.status === 'loading') {
     content = (
       <div className="space-y-3" aria-busy="true" aria-label={tCommon('loading')}>
         {Array.from({ length: 5 }, (_, index) => (
@@ -96,12 +70,12 @@ export default function PortfolioHistoryPage() {
         ))}
       </div>
     );
-  } else if (load.state === 'error') {
+  } else if (load.status === 'error') {
     content = (
       <Alert
         variant="error"
         action={
-          <Button size="sm" variant="secondary" onClick={() => void fetchHistory(address, () => false)}>
+          <Button size="sm" variant="secondary" onClick={load.reload}>
             {tCommon('retry')}
           </Button>
         }

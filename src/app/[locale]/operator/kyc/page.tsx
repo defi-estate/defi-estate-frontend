@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Check, Inbox, RefreshCw, X } from 'lucide-react';
 import { OperatorGate } from '@/components/operator/OperatorGate';
@@ -13,6 +13,7 @@ import { Field } from '@/components/ui/Field';
 import { Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
+import { useAsyncResult } from '@/hooks/useAsyncResult';
 import { formatDateTime } from '@/lib/format';
 import { approveKyc, listPendingKyc, rejectKyc, type KycSubmission } from '@/services/api';
 
@@ -28,9 +29,9 @@ function KycQueue() {
   const t = useTranslations('operator.kyc');
   const locale = useLocale();
   const { toast } = useToast();
-  const [submissions, setSubmissions] = useState<KycSubmission[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const queue = useAsyncResult('pending-kyc', listPendingKyc);
+  // Reviewed submissions disappear immediately; the next refresh resyncs.
+  const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
   const [actionError, setActionError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [pending, setPending] = useState<{ id: string; action: 'approve' | 'reject' } | null>(
@@ -38,18 +39,16 @@ function KycQueue() {
   );
   const [confirmRejectId, setConfirmRejectId] = useState<string | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setLoadError(null);
-    const result = await listPendingKyc();
-    if (result.ok) setSubmissions(result.data.items);
-    else setLoadError(result.message);
-    setLoading(false);
-  }, []);
+  const loading = queue.status === 'loading';
+  const loadError = queue.status === 'error' ? queue.message : null;
+  const submissions: KycSubmission[] =
+    queue.status === 'ready' ? queue.data.items.filter((s) => !reviewed.has(s.id)) : [];
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  function refresh() {
+    setReviewed(new Set());
+    setActionError(null);
+    queue.reload();
+  }
 
   async function review(id: string, action: 'approve' | 'reject') {
     setActionError(null);
@@ -62,8 +61,12 @@ function KycQueue() {
       setActionError(result.message);
       return;
     }
-    setSubmissions((prev) => prev.filter((s) => s.id !== id));
-    setNotes(({ [id]: _removed, ...rest }) => rest);
+    setReviewed((prev) => new Set(prev).add(id));
+    setNotes((prev) => {
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
     setConfirmRejectId(null);
     toast({ variant: 'success', title: action === 'approve' ? t('approved') : t('rejected') });
   }
@@ -75,7 +78,7 @@ function KycQueue() {
           <h1 className="text-2xl font-semibold">{t('title')}</h1>
           <p className="text-muted text-sm">{t('subtitle')}</p>
         </div>
-        <Button variant="secondary" onClick={() => void load()} disabled={loading}>
+        <Button variant="secondary" onClick={refresh} disabled={loading}>
           <RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} aria-hidden />
           {t('refresh')}
         </Button>

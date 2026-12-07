@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { History, Wallet, Building } from 'lucide-react';
 import { ClaimYield, type ClaimYieldProperty } from '@/components/portfolio/ClaimYield';
@@ -11,16 +11,36 @@ import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useWallet } from '@/components/wallet/WalletProvider';
+import { useAsyncResult } from '@/hooks/useAsyncResult';
 import { formatNumber, formatUsdCents } from '@/lib/format';
 import { summarizePortfolio, type PortfolioSummary } from '@/lib/portfolio';
 import { getTokenBalance } from '@/lib/soroban';
 import { getActiveNetworkConfig } from '@/lib/stellar';
-import { listProperties } from '@/services/api';
+import { listProperties, type Result } from '@/services/api';
 
-type LoadState =
-  | { state: 'idle' | 'loading' }
-  | { state: 'error'; message: string }
-  | { state: 'ready'; summary: PortfolioSummary; failed: number };
+interface PortfolioData {
+  summary: PortfolioSummary;
+  /** Tokenized properties whose balance could not be read. */
+  failed: number;
+}
+
+async function loadPortfolio(holder: string): Promise<Result<PortfolioData>> {
+  const result = await listProperties({ pageSize: 100 });
+  if (!result.ok) return result;
+
+  const tokenized = result.data.items.filter((p) => p.tokenContractId);
+  const balances = await Promise.allSettled(
+    tokenized.map(async (property) => ({
+      property,
+      shares: await getTokenBalance(property.tokenContractId!, holder),
+    })),
+  );
+  const read = balances.flatMap((b) => (b.status === 'fulfilled' ? [b.value] : []));
+  return {
+    ok: true,
+    data: { summary: summarizePortfolio(read), failed: balances.length - read.length },
+  };
+}
 
 export default function PortfolioPage() {
   const t = useTranslations('portfolio');
@@ -28,45 +48,7 @@ export default function PortfolioPage() {
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const { address, connect, isConnecting } = useWallet();
-  const [load, setLoad] = useState<LoadState>({ state: 'idle' });
-
-  const loadPortfolio = useCallback(async (holder: string, isCancelled: () => boolean) => {
-    setLoad({ state: 'loading' });
-    const result = await listProperties({ pageSize: 100 });
-    if (isCancelled()) return;
-    if (!result.ok) {
-      setLoad({ state: 'error', message: result.message });
-      return;
-    }
-
-    const tokenized = result.data.items.filter((p) => p.tokenContractId);
-    const balances = await Promise.allSettled(
-      tokenized.map(async (property) => ({
-        property,
-        shares: await getTokenBalance(property.tokenContractId!, holder),
-      })),
-    );
-    if (isCancelled()) return;
-
-    const read = balances.flatMap((b) => (b.status === 'fulfilled' ? [b.value] : []));
-    setLoad({
-      state: 'ready',
-      summary: summarizePortfolio(read),
-      failed: balances.length - read.length,
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!address) {
-      setLoad({ state: 'idle' });
-      return;
-    }
-    let cancelled = false;
-    void loadPortfolio(address, () => cancelled);
-    return () => {
-      cancelled = true;
-    };
-  }, [address, loadPortfolio]);
+  const load = useAsyncResult(address, () => loadPortfolio(address!));
 
   // One distributor pays yield for every property when it is deployed.
   const distributors = useMemo<ClaimYieldProperty[]>(() => {
@@ -112,7 +94,7 @@ export default function PortfolioPage() {
     <div className="space-y-8">
       {header}
 
-      {(load.state === 'loading' || load.state === 'idle') && (
+      {(load.status === 'loading') && (
         <div className="space-y-4" aria-busy="true" aria-label={tCommon('loading')}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Skeleton className="h-24 w-full" />
@@ -122,15 +104,11 @@ export default function PortfolioPage() {
         </div>
       )}
 
-      {load.state === 'error' && (
+      {load.status === 'error' && (
         <Alert
           variant="error"
           action={
-            <Button
-              size="sm"
-              variant="secondary"
-              onClick={() => void loadPortfolio(address, () => false)}
-            >
+            <Button size="sm" variant="secondary" onClick={load.reload}>
               {tCommon('retry')}
             </Button>
           }
@@ -139,11 +117,11 @@ export default function PortfolioPage() {
         </Alert>
       )}
 
-      {load.state === 'ready' && (
+      {load.status === 'ready' && (
         <>
-          {load.failed > 0 && <Alert variant="warning">{t('partial', { count: load.failed })}</Alert>}
+          {load.data.failed > 0 && <Alert variant="warning">{t('partial', { count: load.data.failed })}</Alert>}
 
-          {load.summary.holdings.length === 0 ? (
+          {load.data.summary.holdings.length === 0 ? (
             <EmptyState
               icon={Building}
               title={t('emptyTitle')}
@@ -156,13 +134,13 @@ export default function PortfolioPage() {
                 <Card>
                   <dt className="text-muted text-sm">{t('totalValue')}</dt>
                   <dd className="mt-1 text-2xl font-semibold">
-                    {formatUsdCents(load.summary.totalValueUsdCents, locale)}
+                    {formatUsdCents(load.data.summary.totalValueUsdCents, locale)}
                   </dd>
                 </Card>
                 <Card>
                   <dt className="text-muted text-sm">{t('annualYield')}</dt>
                   <dd className="text-primary mt-1 text-2xl font-semibold">
-                    {formatUsdCents(load.summary.totalAnnualYieldUsdCents, locale)}
+                    {formatUsdCents(load.data.summary.totalAnnualYieldUsdCents, locale)}
                   </dd>
                 </Card>
               </dl>
@@ -172,7 +150,7 @@ export default function PortfolioPage() {
                   {t('holdings')}
                 </h2>
                 <ul className="space-y-3">
-                  {load.summary.holdings.map(
+                  {load.data.summary.holdings.map(
                     ({ property, shares, valueUsdCents, annualYieldUsdCents }) => (
                       <li key={property.id}>
                         <Card className="space-y-4">

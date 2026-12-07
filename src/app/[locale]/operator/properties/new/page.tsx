@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useLocale, useTranslations } from 'next-intl';
 import { Loader2 } from 'lucide-react';
@@ -53,7 +53,7 @@ function NewPropertyForm() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<PropertyFormValues>({
     resolver: zodResolver(schema),
@@ -67,7 +67,8 @@ function NewPropertyForm() {
     },
   });
 
-  const price = sharePriceCents(watch('valuation'), watch('totalShares'));
+  const [valuation, totalShares] = useWatch({ control, name: ['valuation', 'totalShares'] });
+  const price = sharePriceCents(valuation, totalShares);
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
