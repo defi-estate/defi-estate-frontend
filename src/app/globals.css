@@ -16,6 +16,8 @@
   --color-accent: #f5b84b;
   --color-danger: #f26d6d;
   --radius-card: 1rem;
+  /* Native controls (select menus, scrollbars, date pickers) follow the theme. */
+  color-scheme: dark;
 }
 
 /*
@@ -33,6 +35,7 @@
   --color-primary-strong: #115e59;
   --color-accent: #92400e;
   --color-danger: #b91c1c;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -88,15 +91,13 @@ body {
   outline-offset: 2px;
 }
 
-/* Visually hidden but available to assistive technology. */
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border-width: 0;
+html {
+  scroll-behavior: smooth;
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
