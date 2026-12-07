@@ -1,7 +1,3 @@
-'use client';
-
-import { useMemo } from 'react';
-
 export interface ProgressBarProps {
   /** Current value (e.g. shares sold). */
   value: number;
@@ -24,7 +20,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-export default function ProgressBar({
+export function ProgressBar({
   value,
   max = 100,
   label,
@@ -35,25 +31,21 @@ export default function ProgressBar({
 }: ProgressBarProps) {
   const safeMax = max > 0 ? max : 100;
   const safeValue = clamp(value, 0, safeMax);
-  const percent = useMemo(
-    () => clamp((safeValue / safeMax) * 100, 0, 100),
-    [safeValue, safeMax],
-  );
+  const percent = clamp((safeValue / safeMax) * 100, 0, 100);
 
-  const accessibleName =
-    ariaLabel ?? label ?? 'Progress';
+  const accessibleName = ariaLabel ?? label ?? 'Progress';
 
   return (
     <div className={className}>
       {(label || valueLabel) && (
         <div className="mb-1 flex items-center justify-between text-sm">
           {label && (
-            <span className="font-medium text-[var(--color-text-primary)]">
+            <span className="text-text font-medium">
               {label}
             </span>
           )}
           {valueLabel && (
-            <span className="text-[var(--color-text-secondary)]">
+            <span className="text-muted">
               {valueLabel}
             </span>
           )}
@@ -66,12 +58,12 @@ export default function ProgressBar({
         aria-valuemin={0}
         aria-valuemax={safeMax}
         aria-valuetext={`${percent.toFixed(1)}%`}
-        className="h-2 w-full overflow-hidden rounded-full bg-[var(--color-surface-muted)]"
+        className="h-2 w-full overflow-hidden rounded-full bg-surface-raised"
       >
         <div
           className={
             barClassName ??
-            'h-full rounded-full bg-[var(--color-primary)] transition-[width] duration-300 ease-out'
+            'bg-primary h-full rounded-full transition-[width] duration-300 ease-out motion-reduce:transition-none'
           }
           style={{ width: `${percent}%` }}
         />
@@ -79,3 +71,4 @@ export default function ProgressBar({
     </div>
   );
 }
+export default ProgressBar;

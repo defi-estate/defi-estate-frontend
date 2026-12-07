@@ -12,8 +12,8 @@ const sizeClasses: Record<SkeletonSize, string> = {
 
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
   /**
-   * Preset dimensions for the skeleton placeholder.
-   * Defaults to `md`.
+   * Preset dimensions for the skeleton placeholder. Omit it when sizing with
+   * `className`, otherwise the two sets of height/width utilities conflict.
    */
   size?: SkeletonSize;
 }
@@ -22,18 +22,18 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement> {
  * Skeleton placeholder used while content is loading.
  * Built only from design tokens: `bg-surface-raised`, `rounded-card`, `animate-pulse`.
  */
-export function Skeleton({ size = 'md', className = '', ...props }: SkeletonProps) {
+export function Skeleton({ size, className = '', ...props }: SkeletonProps) {
   const classes = [
-    'animate-pulse',
+    'animate-pulse motion-reduce:animate-none',
     'rounded-card',
     'bg-surface-raised',
-    sizeClasses[size],
+    size ? sizeClasses[size] : undefined,
     className,
   ]
     .filter(Boolean)
     .join(' ');
 
-  return <div className={classes} aria-hidden="true" {...props} />;
+  return <div className={classes} aria-hidden="true" role="presentation" {...props} />;
 }
 
 export default Skeleton;
