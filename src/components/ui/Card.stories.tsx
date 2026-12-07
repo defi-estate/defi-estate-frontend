@@ -22,8 +22,8 @@ export const Default: Story = {
 export const WithContent: Story = {
   render: () => (
     <Card className="w-80 p-6">
-      <h2 className="text-lg font-semibold text-foreground">Card title</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
+      <h2 className="text-lg font-semibold text-text">Card title</h2>
+      <p className="mt-2 text-sm text-muted">
         This card demonstrates the surface, border, and rounded tokens applied to a piece of sample
         content.
       </p>

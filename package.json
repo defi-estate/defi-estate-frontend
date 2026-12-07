@@ -33,10 +33,9 @@
   "devDependencies": {
     "@lhci/cli": "^0.14.0",
     "@playwright/test": "^1.49.0",
-    "@storybook/addon-a11y": "^8.6.0",
-    "@storybook/addon-essentials": "^8.6.0",
-    "@storybook/nextjs": "^8.6.0",
-    "@storybook/react": "^8.6.0",
+    "@storybook/addon-a11y": "^11",
+    "@storybook/addon-docs": "^11",
+    "@storybook/nextjs": "^11",
     "@tailwindcss/postcss": "^4.1.18",
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
@@ -45,7 +44,7 @@
     "eslint": "^9.39.2",
     "eslint-config-next": "^16.4.6",
     "prettier": "^3.4.0",
-    "storybook": "^8.6.0",
+    "storybook": "^11",
     "tailwindcss": "^4.1.18",
     "typescript": "~5.9.3"
   },
