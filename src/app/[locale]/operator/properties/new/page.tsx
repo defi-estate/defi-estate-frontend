@@ -1,188 +1,154 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslations } from 'next-intl';
-import { createPropertySchema } from '@/shared/schemas';
-import type { z } from 'zod';
-import { createProperty } from '@/lib/api/properties';
-
-type FormValues = z.input<typeof createPropertySchema>;
+import { useLocale, useTranslations } from 'next-intl';
+import { Loader2 } from 'lucide-react';
+import { OperatorGate } from '@/components/operator/OperatorGate';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { Field } from '@/components/ui/Field';
+import { Input, Select, Textarea } from '@/components/ui/Input';
+import { useToast } from '@/components/ui/Toast';
+import { useRouter } from '@/i18n/routing';
+import { formatUsdCents } from '@/lib/format';
+import {
+  createPropertyFormSchema,
+  sharePriceCents,
+  toCreatePropertyInput,
+  type PropertyFormValues,
+} from '@/lib/property-form';
+import { createProperty } from '@/services/api';
+import { PROPERTY_TYPES } from '@/shared';
 
 export default function NewPropertyPage() {
-  const t = useTranslations('operator.properties.new');
+  return (
+    <OperatorGate>
+      <NewPropertyForm />
+    </OperatorGate>
+  );
+}
+
+function NewPropertyForm() {
+  const t = useTranslations('operator.newProperty');
+  const tType = useTranslations('propertyType');
+  const locale = useLocale();
   const router = useRouter();
+  const { toast } = useToast();
   const [serverError, setServerError] = useState<string | null>(null);
+
+  const schema = useMemo(
+    () =>
+      createPropertyFormSchema({
+        required: t('validation.required'),
+        positive: t('validation.positive'),
+        wholeNumber: t('validation.wholeNumber'),
+        percent: t('validation.percent'),
+      }),
+    [t],
+  );
 
   const {
     register,
     handleSubmit,
     watch,
     formState: { errors, isSubmitting },
-  } = useForm<FormValues>({
-    resolver: zodResolver(createPropertySchema),
+  } = useForm<PropertyFormValues>({
+    resolver: zodResolver(schema),
     defaultValues: {
       name: '',
       description: '',
       location: '',
       valuation: '',
       totalShares: '',
+      expectedYield: '',
     },
   });
 
-  const valuation = watch('valuation');
-  const totalShares = watch('totalShares');
-
-  const valuationNumber = Number(valuation);
-  const totalSharesNumber = Number(totalShares);
-  const sharePrice =
-    Number.isFinite(valuationNumber) &&
-    Number.isFinite(totalSharesNumber) &&
-    totalSharesNumber > 0
-      ? valuationNumber / totalSharesNumber
-      : null;
+  const price = sharePriceCents(watch('valuation'), watch('totalShares'));
 
   const onSubmit = handleSubmit(async (values) => {
     setServerError(null);
-    try {
-      const payload = {
-        ...values,
-        valuation: Math.round(Number(values.valuation) * 100),
-        totalShares: Number(values.totalShares),
-      };
-      const property = await createProperty(payload);
-      router.push(`/operator/properties/${property.id}`);
-    } catch (error) {
-      setServerError(
-        error instanceof Error ? error.message : t('serverError'),
-      );
+    const result = await createProperty(toCreatePropertyInput(values));
+    if (!result.ok) {
+      setServerError(result.message);
+      return;
     }
+    toast({ variant: 'success', title: t('success') });
+    router.push(`/properties/${result.data.id}`);
   });
 
   return (
-    <main className="mx-auto max-w-2xl p-6">
-      <h1 className="mb-6 text-2xl font-semibold">{t('title')}</h1>
+    <div className="mx-auto max-w-2xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="text-muted text-sm">{t('subtitle')}</p>
+      </div>
 
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
-        <div>
-          <label htmlFor="name" className="mb-1 block text-sm font-medium">
-            {t('fields.name')}
-          </label>
-          <input
-            id="name"
-            type="text"
-            className="w-full rounded border px-3 py-2"
-            {...register('name')}
-          />
-          {errors.name && (
-            <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>
-          )}
-        </div>
+      <Card>
+        <form onSubmit={onSubmit} className="space-y-4" noValidate>
+          <Field label={t('fields.name')} error={errors.name?.message}>
+            <Input autoComplete="off" {...register('name')} />
+          </Field>
 
-        <div>
-          <label
-            htmlFor="description"
-            className="mb-1 block text-sm font-medium"
-          >
-            {t('fields.description')}
-          </label>
-          <textarea
-            id="description"
-            rows={4}
-            className="w-full rounded border px-3 py-2"
-            {...register('description')}
-          />
-          {errors.description && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.description.message}
-            </p>
-          )}
-        </div>
+          <Field label={t('fields.description')} error={errors.description?.message}>
+            <Textarea rows={4} {...register('description')} />
+          </Field>
 
-        <div>
-          <label htmlFor="location" className="mb-1 block text-sm font-medium">
-            {t('fields.location')}
-          </label>
-          <input
-            id="location"
-            type="text"
-            className="w-full rounded border px-3 py-2"
-            {...register('location')}
-          />
-          {errors.location && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.location.message}
-            </p>
-          )}
-        </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t('fields.location')} error={errors.location?.message}>
+              <Input autoComplete="off" {...register('location')} />
+            </Field>
+            <Field label={t('fields.type')} error={errors.type?.message}>
+              <Select defaultValue="" {...register('type')}>
+                <option value="" disabled>
+                  —
+                </option>
+                {PROPERTY_TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {tType(type)}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
 
-        <div>
-          <label
-            htmlFor="valuation"
-            className="mb-1 block text-sm font-medium"
-          >
-            {t('fields.valuation')}
-          </label>
-          <input
-            id="valuation"
-            type="number"
-            step="0.01"
-            min="0"
-            className="w-full rounded border px-3 py-2"
-            {...register('valuation')}
-          />
-          {errors.valuation && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.valuation.message}
-            </p>
-          )}
-        </div>
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t('fields.valuation')} error={errors.valuation?.message}>
+              <Input type="number" inputMode="decimal" step="0.01" min="0" {...register('valuation')} />
+            </Field>
+            <Field label={t('fields.totalShares')} error={errors.totalShares?.message}>
+              <Input type="number" inputMode="numeric" step="1" min="1" {...register('totalShares')} />
+            </Field>
+            <Field label={t('fields.expectedYield')} error={errors.expectedYield?.message}>
+              <Input
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0"
+                max="100"
+                {...register('expectedYield')}
+              />
+            </Field>
+          </div>
 
-        <div>
-          <label
-            htmlFor="totalShares"
-            className="mb-1 block text-sm font-medium"
-          >
-            {t('fields.totalShares')}
-          </label>
-          <input
-            id="totalShares"
-            type="number"
-            step="1"
-            min="1"
-            className="w-full rounded border px-3 py-2"
-            {...register('totalShares')}
-          />
-          {errors.totalShares && (
-            <p className="mt-1 text-sm text-red-600">
-              {errors.totalShares.message}
-            </p>
-          )}
-        </div>
-
-        <div className="rounded border bg-gray-50 px-3 py-2">
-          <span className="text-sm font-medium">{t('sharePrice')}: </span>
-          <span className="text-sm">
-            {sharePrice !== null ? `$${sharePrice.toFixed(2)}` : '—'}
-          </span>
-        </div>
-
-        {serverError && (
-          <p className="text-sm text-red-600" role="alert">
-            {serverError}
+          <p className="bg-surface-raised rounded-md px-3 py-2 text-sm" aria-live="polite">
+            <span className="font-medium">{t('sharePrice')}: </span>
+            {price !== null ? formatUsdCents(price, locale) : '—'}
           </p>
-        )}
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="rounded bg-blue-600 px-4 py-2 text-white disabled:opacity-50"
-        >
-          {isSubmitting ? t('submitting') : t('submit')}
-        </button>
-      </form>
-    </main>
+          {serverError && (
+            <Alert variant="error">{t('serverError', { message: serverError })}</Alert>
+          )}
+
+          <Button type="submit" disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+            {isSubmitting ? t('submitting') : t('submit')}
+          </Button>
+        </form>
+      </Card>
+    </div>
   );
 }
