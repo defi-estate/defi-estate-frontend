@@ -1,0 +1,5 @@
+[test]
+# Unit tests live next to the code in src/. Playwright specs in e2e/ are run
+# separately with `bun run test:e2e`.
+root = "src"
+preload = ["./src/test/setup.ts"]
