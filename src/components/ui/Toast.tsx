@@ -6,11 +6,10 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   type ReactNode,
 } from "react";
-import { AlertCircle, CheckCircle2, Info, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
 
 export type ToastVariant = "success" | "error" | "info";
 
@@ -38,28 +37,10 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 
 const DEFAULT_DURATION = 5000;
 
-const variantStyles: Record<
-  ToastVariant,
-  { container: string; icon: string; Icon: typeof Info }
-> = {
-  success: {
-    container:
-      "border-success/30 bg-success/10 text-foreground",
-    icon: "text-success",
-    Icon: CheckCircle2,
-  },
-  error: {
-    container:
-      "border-destructive/30 bg-destructive/10 text-foreground",
-    icon: "text-destructive",
-    Icon: AlertCircle,
-  },
-  info: {
-    container:
-      "border-border bg-muted text-foreground",
-    icon: "text-muted-foreground",
-    Icon: Info,
-  },
+const variantStyles: Record<ToastVariant, { icon: string; Icon: typeof Info }> = {
+  success: { icon: "text-primary", Icon: CircleCheck },
+  error: { icon: "text-danger", Icon: CircleAlert },
+  info: { icon: "text-muted", Icon: Info },
 };
 
 let toastCounter = 0;
@@ -75,8 +56,7 @@ interface ToastCardProps {
 }
 
 function ToastCard({ item, onDismiss }: ToastCardProps) {
-  const { container, icon, Icon } = variantStyles[item.variant];
-  const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const { icon, Icon } = variantStyles[item.variant];
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -97,24 +77,24 @@ function ToastCard({ item, onDismiss }: ToastCardProps) {
 
   return (
     <div
-      role="status"
+      role={item.variant === "error" ? "alert" : "status"}
+      aria-live={item.variant === "error" ? "assertive" : "polite"}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      className={`pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-lg border p-4 shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${container}`}
+      className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border border-border bg-surface-raised p-4 text-text shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <Icon aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${icon}`} />
       <div className="flex-1 space-y-1">
         <p className="text-sm font-medium">{item.title}</p>
         {item.description ? (
-          <p className="text-sm text-muted-foreground">{item.description}</p>
+          <p className="text-sm text-muted">{item.description}</p>
         ) : null}
       </div>
       <button
-        ref={closeButtonRef}
         type="button"
         onClick={() => onDismiss(item.id)}
         aria-label="Dismiss notification"
-        className="shrink-0 rounded-md p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="shrink-0 rounded-md p-1 text-muted transition-colors hover:bg-surface hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <X aria-hidden="true" className="h-4 w-4" />
       </button>
@@ -169,8 +149,7 @@ export function Toaster({ children }: { children?: ReactNode }) {
     <ToastContext.Provider value={value}>
       {children}
       <div
-        aria-live="polite"
-        aria-atomic="false"
+        aria-label="Notifications"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex flex-col items-center gap-2 p-4 sm:items-end"
       >
         {toasts.map((item) => (
