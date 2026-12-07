@@ -184,6 +184,7 @@
   "claim": {
     "title": "Claim rental yield",
     "empty": "None of your properties have a yield distributor yet.",
+    "distributor": "All properties",
     "claimable": "Claimable",
     "claim": "Claim",
     "claiming": "Claiming…",

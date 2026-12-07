@@ -1,211 +1,223 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { useWallet } from '@/context/WalletContext';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { fetchTokenizedProperties } from '@/lib/api';
-import { readTokenBalance } from '@/lib/soroban';
-import { formatCurrency, formatNumber } from '@/lib/format';
-import type { TokenizedProperty } from '@/types';
+import { useLocale, useTranslations } from 'next-intl';
+import { History, Wallet, Building } from 'lucide-react';
+import { ClaimYield, type ClaimYieldProperty } from '@/components/portfolio/ClaimYield';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { Card } from '@/components/ui/Card';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { useWallet } from '@/components/wallet/WalletProvider';
+import { formatNumber, formatUsdCents } from '@/lib/format';
+import { summarizePortfolio, type PortfolioSummary } from '@/lib/portfolio';
+import { getTokenBalance } from '@/lib/soroban';
+import { getActiveNetworkConfig } from '@/lib/stellar';
+import { listProperties } from '@/services/api';
 
-interface PortfolioEntry {
-  property: TokenizedProperty;
-  shares: number;
-  value: number;
-  annualYield: number;
-}
+type LoadState =
+  | { state: 'idle' | 'loading' }
+  | { state: 'error'; message: string }
+  | { state: 'ready'; summary: PortfolioSummary; failed: number };
 
 export default function PortfolioPage() {
-  const { address, isConnected, connect } = useWallet();
-  const [properties, setProperties] = useState<TokenizedProperty[]>([]);
-  const [entries, setEntries] = useState<PortfolioEntry[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const t = useTranslations('portfolio');
+  const tClaim = useTranslations('claim');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  const { address, connect, isConnecting } = useWallet();
+  const [load, setLoad] = useState<LoadState>({ state: 'idle' });
 
-  const loadPortfolio = useCallback(async () => {
-    if (!address) {
-      setEntries([]);
+  const loadPortfolio = useCallback(async (holder: string, isCancelled: () => boolean) => {
+    setLoad({ state: 'loading' });
+    const result = await listProperties({ pageSize: 100 });
+    if (isCancelled()) return;
+    if (!result.ok) {
+      setLoad({ state: 'error', message: result.message });
       return;
     }
 
-    setIsLoading(true);
-    setError(null);
+    const tokenized = result.data.items.filter((p) => p.tokenContractId);
+    const balances = await Promise.allSettled(
+      tokenized.map(async (property) => ({
+        property,
+        shares: await getTokenBalance(property.tokenContractId!, holder),
+      })),
+    );
+    if (isCancelled()) return;
 
-    try {
-      const tokenizedProperties = await fetchTokenizedProperties();
-      setProperties(tokenizedProperties);
-
-      const balances = await Promise.all(
-        tokenizedProperties.map(async (property) => {
-          const shares = await readTokenBalance(property.tokenAddress, address);
-          const value = shares * property.sharePrice;
-          const annualYield = value * (property.annualYieldRate / 100);
-
-          return { property, shares, value, annualYield };
-        }),
-      );
-
-      setEntries(balances.filter((entry) => entry.shares > 0));
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to load portfolio.',
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [address]);
+    const read = balances.flatMap((b) => (b.status === 'fulfilled' ? [b.value] : []));
+    setLoad({
+      state: 'ready',
+      summary: summarizePortfolio(read),
+      failed: balances.length - read.length,
+    });
+  }, []);
 
   useEffect(() => {
-    void loadPortfolio();
-  }, [loadPortfolio]);
+    if (!address) {
+      setLoad({ state: 'idle' });
+      return;
+    }
+    let cancelled = false;
+    void loadPortfolio(address, () => cancelled);
+    return () => {
+      cancelled = true;
+    };
+  }, [address, loadPortfolio]);
 
-  const totals = useMemo(
-    () =>
-      entries.reduce(
-        (acc, entry) => ({
-          value: acc.value + entry.value,
-          annualYield: acc.annualYield + entry.annualYield,
-        }),
-        { value: 0, annualYield: 0 },
-      ),
-    [entries],
+  // One distributor pays yield for every property when it is deployed.
+  const distributors = useMemo<ClaimYieldProperty[]>(() => {
+    const id = getActiveNetworkConfig().contracts.yieldDistributor;
+    return id ? [{ id: 'yield-distributor', name: tClaim('distributor'), distributorAddress: id }] : [];
+  }, [tClaim]);
+
+  const header = (
+    <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <p className="text-muted text-sm">{t('subtitle')}</p>
+      </div>
+      {address && (
+        <ButtonLink href="/portfolio/history" variant="secondary">
+          <History className="h-4 w-4" aria-hidden />
+          {t('history')}
+        </ButtonLink>
+      )}
+    </div>
   );
 
-  if (!isConnected || !address) {
+  if (!address) {
     return (
-      <main className="container mx-auto px-4 py-12">
-        <Card>
-          <CardHeader>
-            <CardTitle>Connect your wallet</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-muted-foreground">
-              Connect your wallet to view the tokenized properties you own.
-            </p>
-            <Button onClick={() => void connect()}>Connect wallet</Button>
-          </CardContent>
-        </Card>
-      </main>
+      <div className="space-y-6">
+        {header}
+        <EmptyState
+          icon={Wallet}
+          title={t('connectTitle')}
+          description={t('connectBody')}
+          action={
+            <Button onClick={() => void connect()} disabled={isConnecting}>
+              <Wallet className="h-4 w-4" aria-hidden />
+              {t('connectTitle')}
+            </Button>
+          }
+        />
+      </div>
     );
   }
 
   return (
-    <main className="container mx-auto px-4 py-12">
-      <div className="mb-8 flex flex-col gap-2">
-        <h1 className="text-3xl font-bold">My Portfolio</h1>
-        <p className="text-muted-foreground">
-          Shares held in tokenized properties and their estimated value.
-        </p>
-      </div>
+    <div className="space-y-8">
+      {header}
 
-      {isLoading && (
-        <p className="text-muted-foreground">Loading your portfolio…</p>
-      )}
-
-      {error && !isLoading && (
-        <Card>
-          <CardContent className="space-y-4 pt-6">
-            <p className="text-destructive">{error}</p>
-            <Button variant="outline" onClick={() => void loadPortfolio()}>
-              Retry
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {!isLoading && !error && entries.length === 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>No holdings yet</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-muted-foreground">
-              You do not hold shares in any tokenized property.
-            </p>
-            <Button asChild>
-              <Link href="/properties">Browse properties</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {!isLoading && !error && entries.length > 0 && (
-        <div className="space-y-6">
+      {(load.state === 'loading' || load.state === 'idle') && (
+        <div className="space-y-4" aria-busy="true" aria-label={tCommon('loading')}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Estimated value
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">
-                  {formatCurrency(totals.value)}
-                </p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Expected annual yield
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold">
-                  {formatCurrency(totals.annualYield)}
-                </p>
-              </CardContent>
-            </Card>
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-24 w-full" />
           </div>
-
-          <div className="space-y-4">
-            {entries.map(({ property, shares, value, annualYield }) => (
-              <Card key={property.id}>
-                <CardHeader>
-                  <CardTitle>{property.name}</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <dl className="grid gap-4 sm:grid-cols-3">
-                    <div>
-                      <dt className="text-sm text-muted-foreground">
-                        Shares held
-                      </dt>
-                      <dd className="text-lg font-semibold">
-                        {formatNumber(shares)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-muted-foreground">
-                        Value at current share price
-                      </dt>
-                      <dd className="text-lg font-semibold">
-                        {formatCurrency(value)}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-sm text-muted-foreground">
-                        Expected annual yield
-                      </dt>
-                      <dd className="text-lg font-semibold">
-                        {formatCurrency(annualYield)}
-                      </dd>
-                    </div>
-                  </dl>
-                  <div className="mt-4">
-                    <Button variant="outline" asChild>
-                      <Link href={`/properties/${property.id}`}>
-                        View property
-                      </Link>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+          <Skeleton className="h-32 w-full" />
         </div>
       )}
-    </main>
+
+      {load.state === 'error' && (
+        <Alert
+          variant="error"
+          action={
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={() => void loadPortfolio(address, () => false)}
+            >
+              {tCommon('retry')}
+            </Button>
+          }
+        >
+          {t('error', { message: load.message })}
+        </Alert>
+      )}
+
+      {load.state === 'ready' && (
+        <>
+          {load.failed > 0 && <Alert variant="warning">{t('partial', { count: load.failed })}</Alert>}
+
+          {load.summary.holdings.length === 0 ? (
+            <EmptyState
+              icon={Building}
+              title={t('emptyTitle')}
+              description={t('emptyBody')}
+              action={<ButtonLink href="/properties">{t('browse')}</ButtonLink>}
+            />
+          ) : (
+            <>
+              <dl className="grid gap-4 sm:grid-cols-2">
+                <Card>
+                  <dt className="text-muted text-sm">{t('totalValue')}</dt>
+                  <dd className="mt-1 text-2xl font-semibold">
+                    {formatUsdCents(load.summary.totalValueUsdCents, locale)}
+                  </dd>
+                </Card>
+                <Card>
+                  <dt className="text-muted text-sm">{t('annualYield')}</dt>
+                  <dd className="text-primary mt-1 text-2xl font-semibold">
+                    {formatUsdCents(load.summary.totalAnnualYieldUsdCents, locale)}
+                  </dd>
+                </Card>
+              </dl>
+
+              <section aria-labelledby="holdings-title" className="space-y-3">
+                <h2 id="holdings-title" className="text-lg font-semibold">
+                  {t('holdings')}
+                </h2>
+                <ul className="space-y-3">
+                  {load.summary.holdings.map(
+                    ({ property, shares, valueUsdCents, annualYieldUsdCents }) => (
+                      <li key={property.id}>
+                        <Card className="space-y-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <h3 className="font-medium">{property.name}</h3>
+                            <ButtonLink
+                              href={`/properties/${property.id}`}
+                              variant="ghost"
+                              size="sm"
+                            >
+                              {t('viewProperty')}
+                            </ButtonLink>
+                          </div>
+                          <dl className="grid gap-4 sm:grid-cols-3">
+                            <div>
+                              <dt className="text-muted text-sm">{t('sharesHeld')}</dt>
+                              <dd className="text-lg font-semibold">
+                                {formatNumber(shares, locale)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-muted text-sm">{t('value')}</dt>
+                              <dd className="text-lg font-semibold">
+                                {formatUsdCents(valueUsdCents, locale)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt className="text-muted text-sm">{t('annualYield')}</dt>
+                              <dd className="text-lg font-semibold">
+                                {formatUsdCents(annualYieldUsdCents, locale)}
+                              </dd>
+                            </div>
+                          </dl>
+                        </Card>
+                      </li>
+                    ),
+                  )}
+                </ul>
+              </section>
+            </>
+          )}
+        </>
+      )}
+
+      <ClaimYield address={address} properties={distributors} />
+    </div>
   );
 }

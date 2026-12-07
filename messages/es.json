@@ -184,6 +184,7 @@
   "claim": {
     "title": "Reclamar rendimiento",
     "empty": "Ninguna de tus propiedades tiene todavía un distribuidor de rendimiento.",
+    "distributor": "Todas las propiedades",
     "claimable": "Reclamable",
     "claim": "Reclamar",
     "claiming": "Reclamando…",
