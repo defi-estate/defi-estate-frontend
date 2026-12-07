@@ -245,6 +245,7 @@
       "rejected": "Submission rejected",
       "confirmReject": "Reject this submission? This cannot be undone.",
       "confirm": "Confirm reject",
+      "cancel": "Cancel",
       "status": {
         "pending": "Pending",
         "approved": "Approved",

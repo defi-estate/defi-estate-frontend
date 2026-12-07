@@ -245,6 +245,7 @@
       "rejected": "Solicitud rechazada",
       "confirmReject": "¿Rechazar esta solicitud? No se puede deshacer.",
       "confirm": "Confirmar rechazo",
+      "cancel": "Cancelar",
       "status": {
         "pending": "Pendiente",
         "approved": "Aprobada",
