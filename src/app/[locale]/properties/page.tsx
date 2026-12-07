@@ -1,120 +1,53 @@
-'use client';
-
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import type { Metadata } from 'next';
+import { getLocale, getTranslations, setRequestLocale } from 'next-intl/server';
+import { ChevronLeft, ChevronRight, SearchX } from 'lucide-react';
 import { PropertyCard } from '@/components/property/PropertyCard';
+import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
-import { listProperties } from '@/services/api';
-import { PROPERTY_TYPES } from '@/types/property';
-import type { Paginated, Property } from '@/types/property';
+import { ButtonLink } from '@/components/ui/ButtonLink';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Field } from '@/components/ui/Field';
+import { Input, Select } from '@/components/ui/Input';
+import { DEFAULT_PAGE_SIZE, listProperties } from '@/services/api';
+import { PROPERTY_TYPES } from '@/shared';
+import {
+  parsePropertyFilters,
+  propertyFiltersQuery,
+  type SearchParams,
+} from '@/lib/search-params';
 
-export const dynamic = 'force-dynamic';
+type PageProps = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<SearchParams>;
+};
 
-const PAGE_SIZE = 12;
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'properties' });
+  return { title: t('title'), description: t('subtitle') };
+}
 
-export default function PropertiesPage() {
-  const t = useTranslations('Properties');
-  const router = useRouter();
-  const searchParams = useSearchParams();
+export default async function PropertiesPage({ params, searchParams }: PageProps) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const t = await getTranslations('properties');
+  const tCommon = await getTranslations('common');
+  const tType = await getTranslations('propertyType');
+  const currentLocale = await getLocale();
 
-  const city = searchParams.get('city') ?? '';
-  const type = searchParams.get('type') ?? '';
-  const minYield = searchParams.get('minYield') ?? '';
-  const page = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
+  const filters = parsePropertyFilters(await searchParams);
+  const hasFilters = Boolean(filters.city || filters.type || filters.minYield);
+  const result = await listProperties({
+    page: filters.page,
+    pageSize: DEFAULT_PAGE_SIZE,
+    city: filters.city,
+    type: filters.type,
+    minYieldBps: filters.minYieldBps,
+  });
 
-  const [cityInput, setCityInput] = useState(city);
-  const [minYieldInput, setMinYieldInput] = useState(minYield);
-
-  const [result, setResult] = useState<
-    { ok: true; data: Paginated<Property> } | { ok: false; message: string } | null
-  >(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    setCityInput(city);
-  }, [city]);
-
-  useEffect(() => {
-    setMinYieldInput(minYield);
-  }, [minYield]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-
-    listProperties({
-      city: city || undefined,
-      type: type || undefined,
-      minYield: minYield || undefined,
-      page,
-      pageSize: PAGE_SIZE,
-    })
-      .then((res) => {
-        if (!cancelled) setResult(res);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) {
-          setResult({
-            ok: false,
-            message: err instanceof Error ? err.message : 'Unknown error',
-          });
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [city, type, minYield, page]);
-
-  const updateParams = useCallback(
-    (updates: Record<string, string | undefined>, resetPage = true) => {
-      const params = new URLSearchParams(searchParams.toString());
-      for (const [key, value] of Object.entries(updates)) {
-        if (value) {
-          params.set(key, value);
-        } else {
-          params.delete(key);
-        }
-      }
-      if (resetPage) {
-        params.delete('page');
-      }
-      const query = params.toString();
-      router.push(query ? `/properties?${query}` : '/properties');
-    },
-    [router, searchParams],
-  );
-
-  const handleCitySubmit = () => {
-    updateParams({ city: cityInput.trim() || undefined });
-  };
-
-  const handleMinYieldSubmit = () => {
-    updateParams({ minYield: minYieldInput.trim() || undefined });
-  };
-
-  const handleTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    updateParams({ type: e.target.value || undefined });
-  };
-
-  const handlePrevious = () => {
-    if (page > 1) {
-      updateParams({ page: String(page - 1) }, false);
-    }
-  };
-
-  const handleNext = () => {
-    updateParams({ page: String(page + 1) }, false);
-  };
-
-  const total = result?.ok ? result.data.total : 0;
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const hasPrevious = page > 1;
-  const hasNext = page < totalPages;
+  const total = result.ok ? result.data.total : 0;
+  const totalPages = Math.max(1, Math.ceil(total / DEFAULT_PAGE_SIZE));
+  const pageHref = (page: number) => `/properties${propertyFiltersQuery({ ...filters, page })}`;
 
   return (
     <div className="space-y-6">
@@ -123,123 +56,112 @@ export default function PropertiesPage() {
         <p className="text-muted text-sm">{t('subtitle')}</p>
       </div>
 
+      {/* A plain GET form: filtering works before (and without) JavaScript. */}
       <form
-        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        method="get"
         role="search"
-        aria-label="Filter properties"
-        onSubmit={(e) => e.preventDefault()}
+        aria-label={t('filters.label')}
+        className="border-border bg-surface grid items-end gap-4 rounded-card border p-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]"
       >
-        <div className="flex flex-col gap-1">
-          <label htmlFor="filter-city" className="text-sm font-medium">
-            City
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="filter-city"
-              type="text"
-              value={cityInput}
-              onChange={(e) => setCityInput(e.target.value)}
-              placeholder="Any city"
-              className="border-border bg-surface text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2"
-            />
-            <Button type="button" variant="secondary" onClick={handleCitySubmit}>
-              Apply
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="filter-type" className="text-sm font-medium">
-            Type
-          </label>
-          <select
-            id="filter-type"
-            value={type}
-            onChange={handleTypeChange}
-            className="border-border bg-surface text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2"
-          >
-            <option value="">Any type</option>
-            {PROPERTY_TYPES.map((pt) => (
-              <option key={pt} value={pt}>
-                {pt}
+        <Field label={t('filters.city')}>
+          <Input
+            id="filter-city"
+            name="city"
+            type="search"
+            defaultValue={filters.city}
+            placeholder={t('filters.cityPlaceholder')}
+            autoComplete="address-level2"
+          />
+        </Field>
+        <Field label={t('filters.type')}>
+          <Select id="filter-type" name="type" defaultValue={filters.type ?? ''}>
+            <option value="">{t('filters.anyType')}</option>
+            {PROPERTY_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {tType(type)}
               </option>
             ))}
-          </select>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label htmlFor="filter-min-yield" className="text-sm font-medium">
-            Minimum yield (%)
-          </label>
-          <div className="flex gap-2">
-            <input
-              id="filter-min-yield"
-              type="number"
-              inputMode="decimal"
-              min={0}
-              step="0.1"
-              value={minYieldInput}
-              onChange={(e) => setMinYieldInput(e.target.value)}
-              placeholder="Any"
-              className="border-border bg-surface text-foreground focus:ring-primary w-full rounded-md border px-3 py-2 text-sm focus:outline-none focus:ring-2"
-            />
-            <Button type="button" variant="secondary" onClick={handleMinYieldSubmit}>
-              Apply
-            </Button>
-          </div>
+          </Select>
+        </Field>
+        <Field label={t('filters.minYield')}>
+          <Input
+            id="filter-min-yield"
+            name="minYield"
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={100}
+            step="0.1"
+            defaultValue={filters.minYield}
+            placeholder={t('filters.minYieldPlaceholder')}
+          />
+        </Field>
+        <div className="flex gap-2">
+          <Button type="submit">{t('filters.apply')}</Button>
+          {hasFilters && (
+            <ButtonLink href="/properties" variant="ghost">
+              {t('filters.clear')}
+            </ButtonLink>
+          )}
         </div>
       </form>
 
-      {loading ? (
-        <p className="text-muted text-sm" role="status" aria-live="polite">
-          Loading properties…
-        </p>
-      ) : !result ? (
-        <p className="text-muted text-sm" role="status">
-          {t('empty')}
-        </p>
-      ) : !result.ok ? (
-        <p className="text-danger text-sm" role="alert">
-          {t('apiError', { message: result.message })}
-        </p>
+      {!result.ok ? (
+        <Alert variant="error">{t('apiError', { message: result.message })}</Alert>
       ) : result.data.items.length === 0 ? (
-        <p className="text-muted text-sm" role="status">
-          {t('empty')}
-        </p>
+        <EmptyState
+          icon={SearchX}
+          title={hasFilters ? t('emptyFiltered') : t('empty')}
+          action={
+            hasFilters && (
+              <ButtonLink href="/properties" variant="secondary">
+                {t('filters.clear')}
+              </ButtonLink>
+            )
+          }
+        />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {result.data.items.map((property) => (
-            <PropertyCard key={property.id} property={property} />
-          ))}
-        </div>
+        <>
+          <p className="text-muted text-sm" role="status">
+            {t('resultCount', { count: total })}
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {result.data.items.map((property) => (
+              <PropertyCard key={property.id} property={property} />
+            ))}
+          </div>
+        </>
       )}
 
-      <nav
-        className="flex items-center justify-between gap-4"
-        aria-label="Pagination"
-      >
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={handlePrevious}
-          disabled={!hasPrevious || loading}
-          aria-label="Previous page"
+      {result.ok && totalPages > 1 && (
+        <nav
+          className="flex items-center justify-between gap-4"
+          aria-label={t('pagination.label')}
         >
-          Previous
-        </Button>
-        <p className="text-muted text-sm" aria-live="polite">
-          Page {page} of {totalPages}
-        </p>
-        <Button
-          type="button"
-          variant="secondary"
-          onClick={handleNext}
-          disabled={!hasNext || loading}
-          aria-label="Next page"
-        >
-          Next
-        </Button>
-      </nav>
+          {filters.page > 1 ? (
+            <ButtonLink href={pageHref(filters.page - 1)} variant="secondary" rel="prev">
+              <ChevronLeft className="h-4 w-4" aria-hidden />
+              {tCommon('previous')}
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+          <p className="text-muted text-sm">
+            {t('pagination.page', {
+              page: filters.page.toLocaleString(currentLocale),
+              total: totalPages.toLocaleString(currentLocale),
+            })}
+          </p>
+          {filters.page < totalPages ? (
+            <ButtonLink href={pageHref(filters.page + 1)} variant="secondary" rel="next">
+              {tCommon('next')}
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </ButtonLink>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )}
     </div>
   );
 }

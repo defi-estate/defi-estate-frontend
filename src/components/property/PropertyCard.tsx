@@ -1,48 +1,59 @@
 import Image from 'next/image';
-import Link from 'next/link';
-import { useTranslations } from 'next-intl';
-import { Building2 } from 'lucide-react';
-import type { Property } from '@/shared';
+import { useLocale, useTranslations } from 'next-intl';
+import { Building2, MapPin } from 'lucide-react';
+import type { Property, PropertyStatus } from '@/shared';
+import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
+import { Link } from '@/i18n/routing';
 import { formatBps, formatUsdCents } from '@/lib/format';
 
-export function PropertyCard({ property }: { property: Property }) {
-  const t = useTranslations('PropertyCard');
-  const tStatus = useTranslations('PropertyStatus');
+const STATUS_VARIANT: Record<PropertyStatus, BadgeVariant> = {
+  draft: 'neutral',
+  pending_review: 'warning',
+  tokenized: 'primary',
+  archived: 'neutral',
+};
 
-  const altText = `${property.name} in ${property.location.city}, ${property.location.country}`;
+export function PropertyCard({ property }: { property: Property }) {
+  const t = useTranslations('propertyCard');
+  const tStatus = useTranslations('propertyStatus');
+  const tType = useTranslations('propertyType');
+  const locale = useLocale();
+  const { city, country } = property.location;
 
   return (
-    <Link href={`/properties/${property.id}`}>
-      <Card className="hover:border-primary space-y-3 overflow-hidden transition-colors">
+    <Link
+      href={`/properties/${property.id}`}
+      className="group focus-visible:ring-primary block rounded-card focus-visible:ring-2 focus-visible:outline-none"
+    >
+      <Card className="group-hover:border-primary flex h-full flex-col gap-3 overflow-hidden transition-colors">
         <div className="bg-surface-raised relative aspect-[16/9] w-full overflow-hidden rounded-md">
           {property.imageUrl ? (
             <Image
               src={property.imageUrl}
-              alt={altText}
+              alt=""
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover"
+              className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
             />
           ) : (
             <div className="text-muted flex h-full w-full items-center justify-center">
-              <Building2 className="h-10 w-10" aria-hidden="true" />
+              <Building2 className="h-10 w-10" aria-hidden />
             </div>
           )}
         </div>
         <div className="flex items-start justify-between gap-2">
           <h2 className="font-medium">{property.name}</h2>
-          <span className="bg-surface-raised text-muted rounded-full px-2 py-0.5 text-xs">
-            {tStatus(property.status)}
-          </span>
+          <Badge variant={STATUS_VARIANT[property.status]}>{tStatus(property.status)}</Badge>
         </div>
-        <p className="text-muted text-sm">
-          {property.location.city}, {property.location.country}
+        <p className="text-muted flex items-center gap-1 text-sm">
+          <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          {city}, {country} · {tType(property.type)}
         </p>
-        <div className="flex justify-between text-sm">
-          <span>{t('perShare', { price: formatUsdCents(property.sharePriceUsdCents) })}</span>
-          <span className="text-primary">
-            {t('yield', { yield: formatBps(property.expectedYieldBps) })}
+        <div className="mt-auto flex justify-between gap-2 text-sm">
+          <span>{t('perShare', { price: formatUsdCents(property.sharePriceUsdCents, locale) })}</span>
+          <span className="text-primary font-medium">
+            {t('yield', { yield: formatBps(property.expectedYieldBps, locale) })}
           </span>
         </div>
       </Card>
