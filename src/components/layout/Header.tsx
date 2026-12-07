@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition } from 'react';
+import { useState, useSyncExternalStore, useTransition } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import clsx from 'clsx';
@@ -15,12 +15,22 @@ const NAV_ITEMS = [
 
 type Theme = 'light' | 'dark';
 
-function useTheme(): [Theme, () => void] {
-  const [theme, setTheme] = useState<Theme>('dark');
+function subscribeToTheme(onChange: () => void) {
+  const observer = new MutationObserver(onChange);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return () => observer.disconnect();
+}
 
-  useEffect(() => {
-    setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
-  }, []);
+function readTheme(): Theme {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+/**
+ * The theme lives on <html data-theme> (set before paint by the layout's inline
+ * script), so read it as an external store. The server snapshot is the default.
+ */
+function useTheme(): [Theme, () => void] {
+  const theme = useSyncExternalStore(subscribeToTheme, readTheme, () => 'dark' as const);
 
   function toggle() {
     const next: Theme = theme === 'light' ? 'dark' : 'light';
@@ -30,7 +40,6 @@ function useTheme(): [Theme, () => void] {
     } catch {
       // Ignore storage errors (e.g. private mode); the theme still applies.
     }
-    setTheme(next);
   }
 
   return [theme, toggle];
@@ -45,11 +54,6 @@ export function Header() {
   const [isPending, startTransition] = useTransition();
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
-
-  // Close the mobile menu after navigating.
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   function switchLocale(nextLocale: Locale) {
     if (nextLocale === locale) return;
@@ -103,6 +107,7 @@ export function Header() {
               key={href}
               href={href}
               aria-current={isActive(href) ? 'page' : undefined}
+              onClick={() => setMenuOpen(false)}
               className={clsx(
                 'hover:text-text focus-visible:ring-primary rounded-md focus-visible:ring-2 focus-visible:outline-none',
                 isActive(href) ? 'text-text font-medium' : 'text-muted',
