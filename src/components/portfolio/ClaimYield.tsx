@@ -82,7 +82,10 @@ export function ClaimYield({ address, properties, onClaimSuccess }: ClaimYieldPr
       onClaimSuccess?.(property.id, result);
       void refresh(property);
     } catch (error) {
-      setStatuses((prev) => ({ ...prev, [property.id]: { state: 'error', ...toClaimError(error) } }));
+      setStatuses((prev) => ({
+        ...prev,
+        [property.id]: { state: 'error', ...toClaimError(error) },
+      }));
     }
   }
 
@@ -158,7 +161,11 @@ export function ClaimYield({ address, properties, onClaimSuccess }: ClaimYieldPr
                           : t('errorTitle.other')
                       }
                       action={
-                        <Button size="sm" variant="secondary" onClick={() => void handleClaim(property)}>
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => void handleClaim(property)}
+                        >
                           <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                           {tCommon('retry')}
                         </Button>

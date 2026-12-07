@@ -47,7 +47,11 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
         ))}
       </section>
 
-      <section id="how-it-works" aria-labelledby="how-it-works-title" className="scroll-mt-24 space-y-6">
+      <section
+        id="how-it-works"
+        aria-labelledby="how-it-works-title"
+        className="scroll-mt-24 space-y-6"
+      >
         <h2 id="how-it-works-title" className="text-2xl font-semibold">
           {t('steps.title')}
         </h2>

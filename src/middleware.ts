@@ -8,5 +8,5 @@ export const config = {
   // - API routes
   // - Next.js internals (/_next, /_vercel)
   // - static files (e.g. /favicon.ico, /images/..., /fonts/...)
-  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)']
+  matcher: ['/((?!api|_next|_vercel|.*\\..*).*)'],
 };

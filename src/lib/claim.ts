@@ -54,13 +54,20 @@ async function sign(tx: Transaction, holder: string): Promise<string> {
     result = await signTransaction(tx.toXDR(), { networkPassphrase, address: holder });
   } catch (err) {
     const message = messageOf(err);
-    throw new TxError(isUserRejection(message) ? 'signature-rejected' : 'signature-failed', message, {
-      cause: err,
-    });
+    throw new TxError(
+      isUserRejection(message) ? 'signature-rejected' : 'signature-failed',
+      message,
+      {
+        cause: err,
+      },
+    );
   }
   if (result.error) {
     const { message } = result.error;
-    throw new TxError(isUserRejection(message) ? 'signature-rejected' : 'signature-failed', message);
+    throw new TxError(
+      isUserRejection(message) ? 'signature-rejected' : 'signature-failed',
+      message,
+    );
   }
   return result.signedTxXdr;
 }
@@ -89,7 +96,9 @@ export async function claimYield(distributorId: string, holder: string): Promise
   try {
     sent = await server.sendTransaction(signed);
   } catch (err) {
-    throw new TxError('submission', `Could not submit the claim: ${messageOf(err)}`, { cause: err });
+    throw new TxError('submission', `Could not submit the claim: ${messageOf(err)}`, {
+      cause: err,
+    });
   }
   if (sent.status === 'ERROR' || sent.status === 'TRY_AGAIN_LATER') {
     throw new TxError('submission', `The network did not accept the claim (${sent.status}).`);

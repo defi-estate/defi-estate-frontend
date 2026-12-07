@@ -4,25 +4,24 @@ import type { HTMLAttributes, ReactNode } from 'react';
 
 export type AlertVariant = 'info' | 'success' | 'warning' | 'error';
 
-const VARIANTS: Record<AlertVariant, { className: string; icon: LucideIcon; iconClass: string }> =
-  {
-    info: { className: 'border-border bg-surface-raised', icon: Info, iconClass: 'text-muted' },
-    success: {
-      className: 'border-primary/40 bg-primary/10',
-      icon: CircleCheck,
-      iconClass: 'text-primary',
-    },
-    warning: {
-      className: 'border-accent/40 bg-accent/10',
-      icon: TriangleAlert,
-      iconClass: 'text-accent',
-    },
-    error: {
-      className: 'border-danger/40 bg-danger/10',
-      icon: CircleAlert,
-      iconClass: 'text-danger',
-    },
-  };
+const VARIANTS: Record<AlertVariant, { className: string; icon: LucideIcon; iconClass: string }> = {
+  info: { className: 'border-border bg-surface-raised', icon: Info, iconClass: 'text-muted' },
+  success: {
+    className: 'border-primary/40 bg-primary/10',
+    icon: CircleCheck,
+    iconClass: 'text-primary',
+  },
+  warning: {
+    className: 'border-accent/40 bg-accent/10',
+    icon: TriangleAlert,
+    iconClass: 'text-accent',
+  },
+  error: {
+    className: 'border-danger/40 bg-danger/10',
+    icon: CircleAlert,
+    iconClass: 'text-danger',
+  },
+};
 
 interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   variant?: AlertVariant;

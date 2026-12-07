@@ -118,10 +118,22 @@ function NewPropertyForm() {
 
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label={t('fields.valuation')} error={errors.valuation?.message}>
-              <Input type="number" inputMode="decimal" step="0.01" min="0" {...register('valuation')} />
+              <Input
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                min="0"
+                {...register('valuation')}
+              />
             </Field>
             <Field label={t('fields.totalShares')} error={errors.totalShares?.message}>
-              <Input type="number" inputMode="numeric" step="1" min="1" {...register('totalShares')} />
+              <Input
+                type="number"
+                inputMode="numeric"
+                step="1"
+                min="1"
+                {...register('totalShares')}
+              />
             </Field>
             <Field label={t('fields.expectedYield')} error={errors.expectedYield?.message}>
               <Input

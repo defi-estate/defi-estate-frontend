@@ -65,20 +65,19 @@ export function calculateYield({
   expectedYieldBps,
 }: YieldCalculationInput): YieldCalculationResult {
   if (!Number.isInteger(shares) || shares < 1) {
-    throw new RangeError("shares must be a whole number >= 1");
+    throw new RangeError('shares must be a whole number >= 1');
   }
   if (!Number.isFinite(sharePriceUsdCents) || sharePriceUsdCents < 0) {
-    throw new RangeError("sharePriceUsdCents must be a finite number >= 0");
+    throw new RangeError('sharePriceUsdCents must be a finite number >= 0');
   }
   if (!Number.isFinite(expectedYieldBps) || expectedYieldBps < 0) {
-    throw new RangeError("expectedYieldBps must be a finite number >= 0");
+    throw new RangeError('expectedYieldBps must be a finite number >= 0');
   }
 
   const totalCostUsdCents = roundCents(shares * sharePriceUsdCents);
 
   // Unrounded yearly income in cents. 1 bps = 1/10_000.
-  const unroundedYearlyIncomeUsdCents =
-    (totalCostUsdCents * expectedYieldBps) / 10_000;
+  const unroundedYearlyIncomeUsdCents = (totalCostUsdCents * expectedYieldBps) / 10_000;
 
   const yearlyIncomeUsdCents = roundCents(unroundedYearlyIncomeUsdCents);
   const monthlyIncomeUsdCents = roundCents(unroundedYearlyIncomeUsdCents / 12);

@@ -1,32 +1,32 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from '@storybook/react';
 
-import { Button } from "./Button";
+import { Button } from './Button';
 
 const meta = {
-  title: "UI/Button",
+  title: 'UI/Button',
   component: Button,
   parameters: {
-    layout: "centered",
+    layout: 'centered',
   },
-  tags: ["autodocs"],
+  tags: ['autodocs'],
   argTypes: {
     variant: {
-      control: "select",
-      options: ["primary", "secondary", "ghost", "danger"],
-      description: "Visual style of the button",
+      control: 'select',
+      options: ['primary', 'secondary', 'ghost', 'danger'],
+      description: 'Visual style of the button',
     },
     size: {
-      control: "select",
-      options: ["sm", "md"],
-      description: "Padding and font size",
+      control: 'select',
+      options: ['sm', 'md'],
+      description: 'Padding and font size',
     },
     disabled: {
-      control: "boolean",
-      description: "Whether the button is disabled",
+      control: 'boolean',
+      description: 'Whether the button is disabled',
     },
     children: {
-      control: "text",
-      description: "Button label",
+      control: 'text',
+      description: 'Button label',
     },
   },
 } satisfies Meta<typeof Button>;
@@ -37,42 +37,42 @@ type Story = StoryObj<typeof meta>;
 
 export const Primary: Story = {
   args: {
-    variant: "primary",
-    children: "Primary Button",
+    variant: 'primary',
+    children: 'Primary Button',
   },
 };
 
 export const Secondary: Story = {
   args: {
-    variant: "secondary",
-    children: "Secondary Button",
+    variant: 'secondary',
+    children: 'Secondary Button',
   },
 };
 
 export const Disabled: Story = {
   args: {
-    variant: "primary",
+    variant: 'primary',
     disabled: true,
-    children: "Disabled Button",
+    children: 'Disabled Button',
   },
 };
 export const Ghost: Story = {
   args: {
-    variant: "ghost",
-    children: "Ghost Button",
+    variant: 'ghost',
+    children: 'Ghost Button',
   },
 };
 
 export const Danger: Story = {
   args: {
-    variant: "danger",
-    children: "Reject",
+    variant: 'danger',
+    children: 'Reject',
   },
 };
 
 export const Small: Story = {
   args: {
-    size: "sm",
-    children: "Small Button",
+    size: 'sm',
+    children: 'Small Button',
   },
 };

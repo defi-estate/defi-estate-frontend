@@ -44,7 +44,10 @@ export default function PortfolioHistoryPage() {
       tx.amount,
       tx.explorerUrl,
     ]);
-    downloadCsv(`portfolio-history-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(header, rows));
+    downloadCsv(
+      `portfolio-history-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCsv(header, rows),
+    );
   }
 
   let content;

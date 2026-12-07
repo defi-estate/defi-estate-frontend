@@ -10,11 +10,7 @@ import { Field } from '@/components/ui/Field';
 import { Input, Select } from '@/components/ui/Input';
 import { DEFAULT_PAGE_SIZE, listProperties } from '@/services/api';
 import { PROPERTY_TYPES } from '@/shared';
-import {
-  parsePropertyFilters,
-  propertyFiltersQuery,
-  type SearchParams,
-} from '@/lib/search-params';
+import { parsePropertyFilters, propertyFiltersQuery, type SearchParams } from '@/lib/search-params';
 
 type PageProps = {
   params: Promise<{ locale: string }>;
@@ -134,10 +130,7 @@ export default async function PropertiesPage({ params, searchParams }: PageProps
       )}
 
       {result.ok && totalPages > 1 && (
-        <nav
-          className="flex items-center justify-between gap-4"
-          aria-label={t('pagination.label')}
-        >
+        <nav className="flex items-center justify-between gap-4" aria-label={t('pagination.label')}>
           {filters.page > 1 ? (
             <ButtonLink href={pageHref(filters.page - 1)} variant="secondary" rel="prev">
               <ChevronLeft className="h-4 w-4" aria-hidden />

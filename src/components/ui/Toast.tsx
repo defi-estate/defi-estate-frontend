@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   createContext,
@@ -8,10 +8,10 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from "react";
-import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
+} from 'react';
+import { CircleAlert, CircleCheck, Info, X } from 'lucide-react';
 
-export type ToastVariant = "success" | "error" | "info";
+export type ToastVariant = 'success' | 'error' | 'info';
 
 export interface ToastOptions {
   title: string;
@@ -20,7 +20,7 @@ export interface ToastOptions {
   duration?: number;
 }
 
-interface ToastItem extends Required<Pick<ToastOptions, "title" | "variant" | "duration">> {
+interface ToastItem extends Required<Pick<ToastOptions, 'title' | 'variant' | 'duration'>> {
   id: string;
   description?: string;
 }
@@ -38,9 +38,9 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const DEFAULT_DURATION = 5000;
 
 const variantStyles: Record<ToastVariant, { icon: string; Icon: typeof Info }> = {
-  success: { icon: "text-primary", Icon: CircleCheck },
-  error: { icon: "text-danger", Icon: CircleAlert },
-  info: { icon: "text-muted", Icon: Info },
+  success: { icon: 'text-primary', Icon: CircleCheck },
+  error: { icon: 'text-danger', Icon: CircleAlert },
+  info: { icon: 'text-muted', Icon: Info },
 };
 
 let toastCounter = 0;
@@ -69,7 +69,7 @@ function ToastCard({ item, onDismiss }: ToastCardProps) {
   }, [item.id, item.duration, onDismiss]);
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "Escape") {
+    if (event.key === 'Escape') {
       event.stopPropagation();
       onDismiss(item.id);
     }
@@ -77,8 +77,8 @@ function ToastCard({ item, onDismiss }: ToastCardProps) {
 
   return (
     <div
-      role={item.variant === "error" ? "alert" : "status"}
-      aria-live={item.variant === "error" ? "assertive" : "polite"}
+      role={item.variant === 'error' ? 'alert' : 'status'}
+      aria-live={item.variant === 'error' ? 'assertive' : 'polite'}
       tabIndex={0}
       onKeyDown={handleKeyDown}
       className="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-card border border-border bg-surface-raised p-4 text-text shadow-lg outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -86,9 +86,7 @@ function ToastCard({ item, onDismiss }: ToastCardProps) {
       <Icon aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${icon}`} />
       <div className="flex-1 space-y-1">
         <p className="text-sm font-medium">{item.title}</p>
-        {item.description ? (
-          <p className="text-sm text-muted">{item.description}</p>
-        ) : null}
+        {item.description ? <p className="text-sm text-muted">{item.description}</p> : null}
       </div>
       <button
         type="button"
@@ -115,7 +113,7 @@ export function Toaster({ children }: { children?: ReactNode }) {
       id,
       title: options.title,
       description: options.description,
-      variant: options.variant ?? "info",
+      variant: options.variant ?? 'info',
       duration: options.duration ?? DEFAULT_DURATION,
     };
     setToasts((current) => [...current, item]);
@@ -123,20 +121,17 @@ export function Toaster({ children }: { children?: ReactNode }) {
   }, []);
 
   const success = useCallback(
-    (title: string, description?: string) =>
-      toast({ title, description, variant: "success" }),
+    (title: string, description?: string) => toast({ title, description, variant: 'success' }),
     [toast],
   );
 
   const error = useCallback(
-    (title: string, description?: string) =>
-      toast({ title, description, variant: "error" }),
+    (title: string, description?: string) => toast({ title, description, variant: 'error' }),
     [toast],
   );
 
   const info = useCallback(
-    (title: string, description?: string) =>
-      toast({ title, description, variant: "info" }),
+    (title: string, description?: string) => toast({ title, description, variant: 'info' }),
     [toast],
   );
 
@@ -163,7 +158,7 @@ export function Toaster({ children }: { children?: ReactNode }) {
 export function useToast(): ToastContextValue {
   const context = useContext(ToastContext);
   if (!context) {
-    throw new Error("useToast must be used within a <Toaster> provider");
+    throw new Error('useToast must be used within a <Toaster> provider');
   }
   return context;
 }

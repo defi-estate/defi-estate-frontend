@@ -53,7 +53,9 @@ export default function PortfolioPage() {
   // One distributor pays yield for every property when it is deployed.
   const distributors = useMemo<ClaimYieldProperty[]>(() => {
     const id = getActiveNetworkConfig().contracts.yieldDistributor;
-    return id ? [{ id: 'yield-distributor', name: tClaim('distributor'), distributorAddress: id }] : [];
+    return id
+      ? [{ id: 'yield-distributor', name: tClaim('distributor'), distributorAddress: id }]
+      : [];
   }, [tClaim]);
 
   const header = (
@@ -94,7 +96,7 @@ export default function PortfolioPage() {
     <div className="space-y-8">
       {header}
 
-      {(load.status === 'loading') && (
+      {load.status === 'loading' && (
         <div className="space-y-4" aria-busy="true" aria-label={tCommon('loading')}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Skeleton className="h-24 w-full" />
@@ -119,7 +121,9 @@ export default function PortfolioPage() {
 
       {load.status === 'ready' && (
         <>
-          {load.data.failed > 0 && <Alert variant="warning">{t('partial', { count: load.data.failed })}</Alert>}
+          {load.data.failed > 0 && (
+            <Alert variant="warning">{t('partial', { count: load.data.failed })}</Alert>
+          )}
 
           {load.data.summary.holdings.length === 0 ? (
             <EmptyState

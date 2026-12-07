@@ -51,7 +51,9 @@ export function PropertyCard({ property }: { property: Property }) {
           {city}, {country} · {tType(property.type)}
         </p>
         <div className="mt-auto flex justify-between gap-2 text-sm">
-          <span>{t('perShare', { price: formatUsdCents(property.sharePriceUsdCents, locale) })}</span>
+          <span>
+            {t('perShare', { price: formatUsdCents(property.sharePriceUsdCents, locale) })}
+          </span>
           <span className="text-primary font-medium">
             {t('yield', { yield: formatBps(property.expectedYieldBps, locale) })}
           </span>

@@ -29,51 +29,49 @@ export default async function OpenGraphImage({ params }: Props) {
   const location = property ? `${property.location.city}, ${property.location.country}` : '';
 
   return new ImageResponse(
-    (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          width: '100%',
-          height: '100%',
-          padding: 80,
-          backgroundColor: THEME.bg,
-          color: THEME.text,
-          fontFamily: 'sans-serif',
-        }}
-      >
-        <div style={{ display: 'flex', fontSize: 32, letterSpacing: 2, color: THEME.muted }}>
-          defi-estate
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'space-between',
+        width: '100%',
+        height: '100%',
+        padding: 80,
+        backgroundColor: THEME.bg,
+        color: THEME.text,
+        fontFamily: 'sans-serif',
+      }}
+    >
+      <div style={{ display: 'flex', fontSize: 32, letterSpacing: 2, color: THEME.muted }}>
+        defi-estate
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+        <div style={{ display: 'flex', fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>
+          {property?.name ?? t('notFound')}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-          <div style={{ display: 'flex', fontSize: 72, fontWeight: 700, lineHeight: 1.1 }}>
-            {property?.name ?? t('notFound')}
-          </div>
-          {location && (
-            <div style={{ display: 'flex', fontSize: 40, color: THEME.muted }}>{location}</div>
-          )}
-        </div>
-        {property && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div
-              style={{
-                display: 'flex',
-                fontSize: 24,
-                textTransform: 'uppercase',
-                letterSpacing: 2,
-                color: THEME.muted,
-              }}
-            >
-              {t('expectedYield')}
-            </div>
-            <div style={{ display: 'flex', fontSize: 56, fontWeight: 700, color: THEME.primary }}>
-              {formatBps(property.expectedYieldBps, locale)}
-            </div>
-          </div>
+        {location && (
+          <div style={{ display: 'flex', fontSize: 40, color: THEME.muted }}>{location}</div>
         )}
       </div>
-    ),
+      {property && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            style={{
+              display: 'flex',
+              fontSize: 24,
+              textTransform: 'uppercase',
+              letterSpacing: 2,
+              color: THEME.muted,
+            }}
+          >
+            {t('expectedYield')}
+          </div>
+          <div style={{ display: 'flex', fontSize: 56, fontWeight: 700, color: THEME.primary }}>
+            {formatBps(property.expectedYieldBps, locale)}
+          </div>
+        </div>
+      )}
+    </div>,
     size,
   );
 }

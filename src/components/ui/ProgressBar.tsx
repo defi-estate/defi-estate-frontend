@@ -39,16 +39,8 @@ export function ProgressBar({
     <div className={className}>
       {(label || valueLabel) && (
         <div className="mb-1 flex items-center justify-between text-sm">
-          {label && (
-            <span className="text-text font-medium">
-              {label}
-            </span>
-          )}
-          {valueLabel && (
-            <span className="text-muted">
-              {valueLabel}
-            </span>
-          )}
+          {label && <span className="text-text font-medium">{label}</span>}
+          {valueLabel && <span className="text-muted">{valueLabel}</span>}
         </div>
       )}
       <div

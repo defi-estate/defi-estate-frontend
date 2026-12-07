@@ -18,9 +18,7 @@ export type Result<T> = { ok: true; data: T } | { ok: false; message: string; st
 export const DEFAULT_PAGE_SIZE = 12;
 
 function isMockApi(): boolean {
-  return (
-    process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' || process.env.LHCI_MOCK_API === 'true'
-  );
+  return process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' || process.env.LHCI_MOCK_API === 'true';
 }
 
 function apiUrl(path: string): string {

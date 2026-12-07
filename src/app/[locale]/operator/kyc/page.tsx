@@ -34,9 +34,7 @@ function KycQueue() {
   const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
   const [actionError, setActionError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [pending, setPending] = useState<{ id: string; action: 'approve' | 'reject' } | null>(
-    null,
-  );
+  const [pending, setPending] = useState<{ id: string; action: 'approve' | 'reject' } | null>(null);
   const [confirmRejectId, setConfirmRejectId] = useState<string | null>(null);
 
   const loading = queue.status === 'loading';

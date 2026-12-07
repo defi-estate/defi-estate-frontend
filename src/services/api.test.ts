@@ -24,10 +24,7 @@ describe('request', () => {
   });
 
   it('returns the API error message and status', async () => {
-    respondWith(
-      { success: false, error: { code: 'NOT_FOUND', message: 'Nope' } },
-      { status: 404 },
-    );
+    respondWith({ success: false, error: { code: 'NOT_FOUND', message: 'Nope' } }, { status: 404 });
     expect(await request('/x')).toEqual({ ok: false, message: 'Nope', status: 404 });
   });
 

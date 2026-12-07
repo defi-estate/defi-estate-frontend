@@ -1,14 +1,14 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Meta, StoryObj } from '@storybook/react';
 
-import { Card } from "./Card";
+import { Card } from './Card';
 
 const meta = {
-  title: "UI/Card",
+  title: 'UI/Card',
   component: Card,
   parameters: {
-    layout: "centered",
+    layout: 'centered',
   },
-  tags: ["autodocs"],
+  tags: ['autodocs'],
 } satisfies Meta<typeof Card>;
 
 export default meta;
@@ -24,8 +24,8 @@ export const WithContent: Story = {
     <Card className="w-80 p-6">
       <h2 className="text-lg font-semibold text-foreground">Card title</h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        This card demonstrates the surface, border, and rounded tokens applied
-        to a piece of sample content.
+        This card demonstrates the surface, border, and rounded tokens applied to a piece of sample
+        content.
       </p>
     </Card>
   ),
