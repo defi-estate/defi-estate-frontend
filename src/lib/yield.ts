@@ -7,7 +7,7 @@
  */
 
 export interface YieldCalculationInput {
-  /** Number of shares the investor wants to buy. Must be >= 0. */
+  /** Number of shares the investor wants to buy. Must be a whole number >= 1. */
   shares: number;
   /** Price of a single share in USD cents. Must be >= 0. */
   sharePriceUsdCents: number;
@@ -52,7 +52,7 @@ function roundCents(value: number): number {
  *   may differ from `yearlyIncomeUsdCents` by a few cents.
  *
  * Edge cases:
- * - `shares === 0` returns all zeros.
+ * - `shares` must be a whole number of at least 1; shares cannot be split.
  * - `expectedYieldBps === 0` returns a non-zero total cost with zero income.
  * - Invalid (negative or non-finite) inputs throw a `RangeError` so that
  *   callers cannot silently display nonsense.
@@ -64,8 +64,8 @@ export function calculateYield({
   sharePriceUsdCents,
   expectedYieldBps,
 }: YieldCalculationInput): YieldCalculationResult {
-  if (!Number.isFinite(shares) || shares < 0) {
-    throw new RangeError("shares must be a finite number >= 0");
+  if (!Number.isInteger(shares) || shares < 1) {
+    throw new RangeError("shares must be a whole number >= 1");
   }
   if (!Number.isFinite(sharePriceUsdCents) || sharePriceUsdCents < 0) {
     throw new RangeError("sharePriceUsdCents must be a finite number >= 0");
