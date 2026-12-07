@@ -1,173 +1,278 @@
 {
-  "Metadata": {
-    "title": "Defi Estate",
-    "description": "Invest in tokenized real estate on-chain"
+  "metadata": {
+    "description": "Own fractions of income-producing real estate on Stellar and earn rental yield."
   },
-  "Header": {
-    "nav": {
-      "home": "Home",
-      "properties": "Properties",
-      "operator": "Operator"
-    },
-    "languageSwitcher": {
-      "label": "Language",
-      "en": "English",
-      "es": "Español"
-    },
-    "wallet": {
-      "connect": "Connect Wallet",
-      "connecting": "Connecting…",
-      "connected": "Connected",
-      "disconnect": "Disconnect",
-      "account": "Account",
-      "error": "Failed to connect wallet. Please try again."
-    }
+  "common": {
+    "skipToContent": "Skip to content",
+    "loading": "Loading…",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "previous": "Previous",
+    "next": "Next",
+    "unavailable": "Unavailable"
   },
-  "Home": {
-    "hero": {
-      "title": "Own a piece of the future",
-      "subtitle": "Invest in tokenized real estate with full transparency and liquidity.",
-      "cta": "Explore Properties"
-    },
+  "nav": {
+    "primary": "Primary",
+    "properties": "Properties",
+    "portfolio": "Portfolio",
+    "language": "Language",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme"
+  },
+  "footer": {
+    "label": "Footer",
+    "tagline": "defi-estate · tokenized real estate on Stellar",
+    "properties": "Properties",
+    "portfolio": "Portfolio",
+    "network": "Network: {network}",
+    "disclaimer": "Yields are estimates, not guarantees. Property values and rental income can go down as well as up."
+  },
+  "wallet": {
+    "connect": "Connect wallet",
+    "connecting": "Connecting…",
+    "disconnect": "Disconnect",
+    "disconnected": "Wallet disconnected",
+    "copyAddress": "Copy address",
+    "copied": "Copied!",
+    "copyFailed": "Could not copy the address",
+    "accountMenu": "Wallet {address}",
+    "notInstalled": "Freighter is not installed. Install the Freighter browser extension to connect.",
+    "rejected": "Wallet access was not granted.",
+    "error": "Failed to connect wallet. Please try again.",
+    "networkMismatch": "Freighter is connected to {actual}, but this app expects {expected}. Switch networks in Freighter."
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "description": "An unexpected error occurred. Please try again.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or may have been moved.",
+    "browse": "Browse properties"
+  },
+  "home": {
+    "title": "Own a share of income-producing real estate",
+    "subtitle": "Buy fractional shares of vetted properties on Stellar and collect your part of the rent, straight to your wallet.",
+    "browseProperties": "Browse properties",
+    "howItWorks": "How it works",
     "features": {
-      "title": "Why Defi Estate",
-      "items": {
-        "tokenized": {
-          "title": "Tokenized Ownership",
-          "description": "Each property is divided into on-chain tokens you can buy and sell."
-        },
-        "transparent": {
-          "title": "Full Transparency",
-          "description": "Every transaction and valuation is recorded on-chain."
-        },
-        "liquidity": {
-          "title": "Real Liquidity",
-          "description": "Trade your property tokens anytime on the marketplace."
-        }
+      "fractionalOwnership": {
+        "title": "Fractional ownership",
+        "body": "Each property is split into on-chain shares, so you can start with a single share."
+      },
+      "rentalYield": {
+        "title": "Rental yield",
+        "body": "Rent is distributed to shareholders on-chain. Claim your yield whenever you like."
+      },
+      "verifiedAssets": {
+        "title": "Verified assets",
+        "body": "Every property is reviewed by an operator before its shares are issued."
+      }
+    },
+    "steps": {
+      "title": "How it works",
+      "connect": {
+        "title": "Connect Freighter",
+        "body": "Use your Stellar wallet. You sign every transaction yourself."
+      },
+      "choose": {
+        "title": "Pick a property",
+        "body": "Compare location, share price and expected yield."
+      },
+      "earn": {
+        "title": "Earn and claim",
+        "body": "Hold shares to accrue rent and claim it from your portfolio."
       }
     }
   },
-  "Properties": {
+  "properties": {
     "title": "Properties",
-    "subtitle": "Browse available tokenized real estate",
-    "empty": "No properties available at the moment.",
-    "loading": "Loading properties…",
-    "error": "Failed to load properties. Please try again.",
-    "card": {
-      "price": "Price",
-      "apy": "APY",
-      "funded": "Funded",
-      "viewDetails": "View Details"
-    }
-  },
-  "PropertyDetail": {
-    "back": "Back to Properties",
-    "loading": "Loading property…",
-    "error": "Failed to load property. Please try again.",
-    "notFound": "Property not found.",
-    "labels": {
-      "price": "Price",
-      "apy": "Annual Percentage Yield",
-      "funded": "Funded",
-      "location": "Location",
-      "type": "Property Type",
-      "size": "Size",
-      "tokensAvailable": "Tokens Available",
-      "tokenPrice": "Token Price",
-      "totalSupply": "Total Supply",
-      "description": "Description"
+    "subtitle": "Browse tokenized real estate and compare expected yields.",
+    "resultCount": "{count, plural, =0 {No properties} one {# property} other {# properties}}",
+    "empty": "No properties are available yet.",
+    "emptyFiltered": "No properties match these filters.",
+    "apiError": "Could not load properties: {message}",
+    "filters": {
+      "label": "Filter properties",
+      "city": "City",
+      "cityPlaceholder": "Any city",
+      "type": "Type",
+      "anyType": "Any type",
+      "minYield": "Minimum yield (%)",
+      "minYieldPlaceholder": "Any",
+      "apply": "Apply filters",
+      "clear": "Clear filters"
     },
-    "actions": {
-      "invest": "Invest",
-      "investing": "Investing…",
-      "investSuccess": "Investment successful.",
-      "investError": "Investment failed. Please try again."
+    "pagination": {
+      "label": "Pagination",
+      "page": "Page {page} of {total}"
     }
   },
-  "Operator": {
-    "title": "Operator",
-    "subtitle": "Register and manage tokenized properties",
-    "form": {
-      "name": {
-        "label": "Property Name",
-        "placeholder": "Enter property name"
+  "propertyCard": {
+    "perShare": "{price} per share",
+    "yield": "{yield} yield"
+  },
+  "propertyStatus": {
+    "draft": "Draft",
+    "pending_review": "Pending review",
+    "tokenized": "Tokenized",
+    "archived": "Archived"
+  },
+  "propertyType": {
+    "residential": "Residential",
+    "commercial": "Commercial",
+    "mixed_use": "Mixed use",
+    "land": "Land"
+  },
+  "propertyDetail": {
+    "back": "All properties",
+    "notFound": "Property not found",
+    "metaDescription": "{name} in {city} with an expected yield of {yield}.",
+    "location": "{address}, {city}, {country}",
+    "noImage": "No image available",
+    "valuation": "Valuation",
+    "sharePrice": "Share price",
+    "totalShares": "Total shares",
+    "expectedYield": "Expected yield",
+    "about": "About this property",
+    "funding": {
+      "title": "Funding progress",
+      "label": "Shares sold",
+      "unavailable": "Funding progress is currently unavailable.",
+      "sold": "{sold} of {max} shares sold",
+      "funded": "{percent}% funded"
+    }
+  },
+  "gallery": {
+    "label": "{name} photos",
+    "image": "Photo {index} of {total}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "show": "Show photo {index}"
+  },
+  "yieldCalculator": {
+    "title": "Yield calculator",
+    "shares": "Number of shares",
+    "help": "Enter a whole number between 1 and {max}.",
+    "error": "Please enter a whole number between 1 and {max}.",
+    "totalCost": "Total cost",
+    "yearly": "Estimated yearly income",
+    "monthly": "Estimated monthly income",
+    "disclaimer": "Yield is an estimate based on the expected yield and is not a guarantee of future income. Actual returns may vary."
+  },
+  "portfolio": {
+    "title": "My portfolio",
+    "subtitle": "Shares you hold in tokenized properties and what they are worth.",
+    "history": "Transaction history",
+    "connectTitle": "Connect your wallet",
+    "connectBody": "Connect Freighter to see the properties you hold shares in.",
+    "error": "Could not load your portfolio: {message}",
+    "emptyTitle": "No holdings yet",
+    "emptyBody": "You do not hold shares in any tokenized property.",
+    "browse": "Browse properties",
+    "totalValue": "Estimated value",
+    "annualYield": "Expected annual yield",
+    "holdings": "Holdings",
+    "sharesHeld": "Shares held",
+    "value": "Value at share price",
+    "viewProperty": "View property",
+    "partial": "Balances for {count, plural, one {# property} other {# properties}} could not be read and are not included."
+  },
+  "claim": {
+    "title": "Claim rental yield",
+    "empty": "None of your properties have a yield distributor yet.",
+    "claimable": "Claimable",
+    "claim": "Claim",
+    "claiming": "Claiming…",
+    "success": "Yield claimed",
+    "viewTx": "View transaction on Stellar Expert",
+    "errorTitle": {
+      "signature-rejected": "Signature rejected",
+      "simulation": "Simulation failed",
+      "not-funded": "Account not funded",
+      "other": "Claim failed"
+    },
+    "rejectedBody": "You declined the signature in Freighter. No transaction was submitted."
+  },
+  "history": {
+    "title": "Transaction history",
+    "subtitle": "Your share mints, transfers and yield claims.",
+    "back": "Portfolio",
+    "export": "Export CSV",
+    "connectTitle": "No wallet connected",
+    "connectBody": "Connect your wallet to view your transaction history.",
+    "emptyTitle": "No transactions yet",
+    "emptyBody": "Your share transfers, mints and yield claims will appear here.",
+    "error": "Could not load transaction history: {message}",
+    "columns": {
+      "date": "Date",
+      "property": "Property",
+      "type": "Type",
+      "amount": "Amount",
+      "transaction": "Transaction"
+    },
+    "view": "View",
+    "types": {
+      "mint": "Mint",
+      "transfer": "Transfer",
+      "yield_claim": "Yield claim"
+    }
+  },
+  "operator": {
+    "checking": "Checking access…",
+    "deniedTitle": "Access denied",
+    "deniedBody": "You need an operator account to view this page.",
+    "home": "Return home",
+    "kyc": {
+      "title": "KYC review queue",
+      "subtitle": "Approve or reject pending investor verifications.",
+      "refresh": "Refresh",
+      "loadError": "Could not load pending submissions: {message}",
+      "actionError": "Could not update the submission: {message}",
+      "empty": "There are no pending KYC submissions.",
+      "submitted": "Submitted {date}",
+      "note": "Note (optional)",
+      "notePlaceholder": "Add a note for this decision",
+      "approve": "Approve",
+      "approving": "Approving…",
+      "approved": "Submission approved",
+      "reject": "Reject",
+      "rejecting": "Rejecting…",
+      "rejected": "Submission rejected",
+      "confirmReject": "Reject this submission? This cannot be undone.",
+      "confirm": "Confirm reject",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "newProperty": {
+      "title": "Register a property",
+      "subtitle": "Shares are issued by the backend after review.",
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "type": "Type",
+        "location": "Location",
+        "valuation": "Valuation (USD)",
+        "totalShares": "Total shares",
+        "expectedYield": "Expected yield (%)"
       },
-      "location": {
-        "label": "Location",
-        "placeholder": "Enter property location"
-      },
-      "type": {
-        "label": "Property Type",
-        "placeholder": "Select property type",
-        "options": {
-          "residential": "Residential",
-          "commercial": "Commercial",
-          "industrial": "Industrial",
-          "land": "Land"
-        }
-      },
-      "size": {
-        "label": "Size (m²)",
-        "placeholder": "Enter property size"
-      },
-      "price": {
-        "label": "Price",
-        "placeholder": "Enter property price"
-      },
-      "apy": {
-        "label": "APY (%)",
-        "placeholder": "Enter annual percentage yield"
-      },
-      "tokenPrice": {
-        "label": "Token Price",
-        "placeholder": "Enter token price"
-      },
-      "totalSupply": {
-        "label": "Total Supply",
-        "placeholder": "Enter total token supply"
-      },
-      "description": {
-        "label": "Description",
-        "placeholder": "Enter property description"
-      },
-      "submit": "Register Property",
+      "sharePrice": "Share price",
+      "submit": "Register property",
       "submitting": "Registering…",
-      "success": "Property registered successfully.",
-      "error": "Failed to register property. Please try again."
-    },
-    "validation": {
-      "nameRequired": "Property name is required.",
-      "locationRequired": "Location is required.",
-      "typeRequired": "Property type is required.",
-      "sizeRequired": "Size is required.",
-      "sizeInvalid": "Size must be a positive number.",
-      "priceRequired": "Price is required.",
-      "priceInvalid": "Price must be a positive number.",
-      "apyRequired": "APY is required.",
-      "apyInvalid": "APY must be a number between 0 and 100.",
-      "tokenPriceRequired": "Token price is required.",
-      "tokenPriceInvalid": "Token price must be a positive number.",
-      "totalSupplyRequired": "Total supply is required.",
-      "totalSupplyInvalid": "Total supply must be a positive integer.",
-      "descriptionRequired": "Description is required."
+      "success": "Property registered",
+      "serverError": "Could not register the property: {message}",
+      "validation": {
+        "required": "This field is required.",
+        "positive": "Enter a number greater than zero.",
+        "wholeNumber": "Enter a whole number.",
+        "percent": "Enter a percentage between 0 and 100."
+      }
     }
-  },
-  "Common": {
-    "loading": "Loading…",
-    "error": "Something went wrong. Please try again.",
-    "retry": "Retry",
-    "cancel": "Cancel",
-    "confirm": "Confirm",
-    "close": "Close"
-  },
-  "NotFound": {
-    "title": "Page Not Found",
-    "description": "The page you are looking for does not exist.",
-    "backHome": "Back to Home"
-  },
-  "Error": {
-    "title": "Something went wrong",
-    "description": "An unexpected error occurred. Please try again.",
-    "retry": "Try Again"
   }
 }
