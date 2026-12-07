@@ -12,8 +12,13 @@ const meta = {
   argTypes: {
     variant: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "ghost", "danger"],
       description: "Visual style of the button",
+    },
+    size: {
+      control: "select",
+      options: ["sm", "md"],
+      description: "Padding and font size",
     },
     disabled: {
       control: "boolean",
@@ -49,5 +54,25 @@ export const Disabled: Story = {
     variant: "primary",
     disabled: true,
     children: "Disabled Button",
+  },
+};
+export const Ghost: Story = {
+  args: {
+    variant: "ghost",
+    children: "Ghost Button",
+  },
+};
+
+export const Danger: Story = {
+  args: {
+    variant: "danger",
+    children: "Reject",
+  },
+};
+
+export const Small: Story = {
+  args: {
+    size: "sm",
+    children: "Small Button",
   },
 };
