@@ -17,7 +17,7 @@ export type Result<T> = { ok: true; data: T } | { ok: false; message: string; st
 
 export const DEFAULT_PAGE_SIZE = 12;
 
-function useMockApi(): boolean {
+function isMockApi(): boolean {
   return (
     process.env.NEXT_PUBLIC_USE_MOCK_API === 'true' || process.env.LHCI_MOCK_API === 'true'
   );
@@ -103,7 +103,7 @@ export async function listProperties(
   options: ListPropertiesOptions = {},
 ): Promise<Result<Paginated<Property>>> {
   const { page = 1, pageSize = DEFAULT_PAGE_SIZE, city, type, minYieldBps } = options;
-  if (useMockApi()) {
+  if (isMockApi()) {
     return { ok: true, data: paginate(filterProperties(MOCK_PROPERTIES, options), page, pageSize) };
   }
 
@@ -115,7 +115,7 @@ export async function listProperties(
 }
 
 export async function getProperty(id: string): Promise<Result<Property>> {
-  if (useMockApi()) {
+  if (isMockApi()) {
     const property = MOCK_PROPERTIES.find((p) => p.id === id);
     return property
       ? { ok: true, data: property }
@@ -144,7 +144,7 @@ export async function getTransactionHistory(
   walletAddress: string,
   { page = 1, pageSize = 50 }: { page?: number; pageSize?: number } = {},
 ): Promise<Result<Paginated<TransactionHistoryItem>>> {
-  if (useMockApi()) {
+  if (isMockApi()) {
     return { ok: true, data: paginate(MOCK_HISTORY, page, pageSize) };
   }
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
