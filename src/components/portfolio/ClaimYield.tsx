@@ -1,300 +1,187 @@
-"use client";
+'use client';
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  getClaimableAmount,
-  claimYield,
-  type ClaimYieldResult,
-} from "@/lib/soroban";
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import { ExternalLink, HandCoins, Loader2, RotateCcw } from 'lucide-react';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Card } from '@/components/ui/Card';
+import { useToast } from '@/components/ui/Toast';
+import { claimYield, type ClaimYieldResult } from '@/lib/claim';
+import { getClaimableAmount } from '@/lib/soroban';
+import { TxError, formatTokenAmount, isUserRejection, type TxErrorKind } from '@/lib/stellar';
 
 export interface ClaimYieldProperty {
-  /** Stable identifier for the property (e.g. property id or slug). */
+  /** Stable identifier (property id, or a distributor key). */
   id: string;
-  /** Human readable property name shown in the UI. */
+  /** Name shown in the list. */
   name: string;
-  /** Yield distributor contract address for this property. */
+  /** Yield distributor contract to read from and claim against. */
   distributorAddress: string;
 }
 
 interface ClaimYieldProps {
-  /** Connected wallet address, or null/undefined when no wallet is connected. */
-  address?: string | null;
-  /** Properties to display claimable yield for. */
+  /** Connected wallet address; the component renders nothing without one. */
+  address: string | null;
   properties: ClaimYieldProperty[];
-  /** Optional callback invoked after a successful claim. */
   onClaimSuccess?: (propertyId: string, result: ClaimYieldResult) => void;
 }
 
 type ClaimStatus =
-  | { state: "idle" }
-  | { state: "pending" }
-  | { state: "success"; txHash: string; explorerUrl: string }
-  | { state: "error"; message: string; kind: "rejected" | "simulation" | "unknown" };
+  | { state: 'idle' }
+  | { state: 'pending' }
+  | { state: 'success'; explorerUrl: string }
+  | { state: 'error'; kind: TxErrorKind; message: string };
 
-interface ClaimableState {
-  amount: bigint | null;
-  loading: boolean;
-  error: string | null;
+type Claimable = { state: 'loading' } | { state: 'ready'; amount: bigint } | { state: 'error' };
+
+/** Maps anything thrown by the claim flow to a kind the UI can explain. */
+export function toClaimError(error: unknown): { kind: TxErrorKind; message: string } {
+  if (error instanceof TxError) return { kind: error.kind, message: error.message };
+  const message = error instanceof Error ? error.message : String(error);
+  return { kind: isUserRejection(message) ? 'signature-rejected' : 'unknown', message };
 }
 
-const STELLAR_EXPLORER_BASE = "https://stellar.expert/explorer/testnet/tx/";
-
-function formatAmount(amount: bigint | null): string {
-  if (amount === null) return "—";
-  // Soroban token amounts are typically 7-decimal stroops.
-  const divisor = 10_000_000n;
-  const whole = amount / divisor;
-  const fraction = amount % divisor;
-  if (fraction === 0n) return whole.toString();
-  const fractionStr = fraction.toString().padStart(7, "0").replace(/0+$/, "");
-  return `${whole.toString()}.${fractionStr}`;
-}
-
-function classifyError(error: unknown): { kind: "rejected" | "simulation" | "unknown"; message: string } {
-  const rawMessage =
-    error instanceof Error ? error.message : typeof error === "string" ? error : "Unknown error";
-
-  const lower = rawMessage.toLowerCase();
-
-  if (
-    lower.includes("reject") ||
-    lower.includes("denied") ||
-    lower.includes("declined") ||
-    lower.includes("user cancel") ||
-    lower.includes("cancelled") ||
-    lower.includes("canceled")
-  ) {
-    return {
-      kind: "rejected",
-      message: "Signature was rejected in Freighter. No transaction was submitted.",
-    };
-  }
-
-  if (
-    lower.includes("simulat") ||
-    lower.includes("simulation") ||
-    lower.includes("host function") ||
-    lower.includes("invoke") ||
-    lower.includes("contract error")
-  ) {
-    return {
-      kind: "simulation",
-      message: `Transaction simulation failed: ${rawMessage}`,
-    };
-  }
-
-  return { kind: "unknown", message: rawMessage };
-}
-
-export default function ClaimYield({ address, properties, onClaimSuccess }: ClaimYieldProps) {
-  const [claimable, setClaimable] = useState<Record<string, ClaimableState>>({});
+export function ClaimYield({ address, properties, onClaimSuccess }: ClaimYieldProps) {
+  const t = useTranslations('claim');
+  const tCommon = useTranslations('common');
+  const { toast } = useToast();
+  const [claimable, setClaimable] = useState<Record<string, Claimable>>({});
   const [statuses, setStatuses] = useState<Record<string, ClaimStatus>>({});
 
-  const propertyKey = useMemo(
-    () => properties.map((p) => `${p.id}:${p.distributorAddress}`).join("|"),
-    [properties],
-  );
-
-  const fetchClaimable = useCallback(
+  const refresh = useCallback(
     async (property: ClaimYieldProperty) => {
-      setClaimable((prev) => ({
-        ...prev,
-        [property.id]: {
-          amount: prev[property.id]?.amount ?? null,
-          loading: true,
-          error: null,
-        },
-      }));
-
+      if (!address) return;
+      setClaimable((prev) => ({ ...prev, [property.id]: { state: 'loading' } }));
       try {
-        const amount = await getClaimableAmount(property.distributorAddress, address ?? "");
-        setClaimable((prev) => ({
-          ...prev,
-          [property.id]: { amount, loading: false, error: null },
-        }));
-      } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to load claimable amount";
-        setClaimable((prev) => ({
-          ...prev,
-          [property.id]: {
-            amount: prev[property.id]?.amount ?? null,
-            loading: false,
-            error: message,
-          },
-        }));
+        const amount = await getClaimableAmount(property.distributorAddress, address);
+        setClaimable((prev) => ({ ...prev, [property.id]: { state: 'ready', amount } }));
+      } catch {
+        setClaimable((prev) => ({ ...prev, [property.id]: { state: 'error' } }));
       }
     },
     [address],
   );
 
-  // Fetch claimable amounts on mount, when the wallet changes, or when the
-  // property list changes.
   useEffect(() => {
-    if (!address) {
-      setClaimable({});
-      return;
+    setClaimable({});
+    setStatuses({});
+    for (const property of properties) void refresh(property);
+  }, [properties, refresh]);
+
+  async function handleClaim(property: ClaimYieldProperty) {
+    if (!address) return;
+    setStatuses((prev) => ({ ...prev, [property.id]: { state: 'pending' } }));
+    try {
+      const result = await claimYield(property.distributorAddress, address);
+      setStatuses((prev) => ({
+        ...prev,
+        [property.id]: { state: 'success', explorerUrl: result.explorerUrl },
+      }));
+      toast({ variant: 'success', title: t('success') });
+      onClaimSuccess?.(property.id, result);
+      void refresh(property);
+    } catch (error) {
+      setStatuses((prev) => ({
+        ...prev,
+        [property.id]: { state: 'error', ...toClaimError(error) },
+      }));
     }
-
-    let cancelled = false;
-
-    const load = async () => {
-      await Promise.all(
-        properties.map(async (property) => {
-          if (cancelled) return;
-          await fetchClaimable(property);
-        }),
-      );
-    };
-
-    void load();
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [address, propertyKey, fetchClaimable]);
-
-  const handleClaim = useCallback(
-    async (property: ClaimYieldProperty) => {
-      if (!address) return;
-
-      setStatuses((prev) => ({ ...prev, [property.id]: { state: "pending" } }));
-
-      try {
-        const result = await claimYield(property.distributorAddress, address);
-        const explorerUrl = `${STELLAR_EXPLORER_BASE}${result.txHash}`;
-
-        setStatuses((prev) => ({
-          ...prev,
-          [property.id]: { state: "success", txHash: result.txHash, explorerUrl },
-        }));
-
-        onClaimSuccess?.(property.id, result);
-
-        // Refresh the claimable amount after a successful claim.
-        await fetchClaimable(property);
-      } catch (error) {
-        const { kind, message } = classifyError(error);
-        setStatuses((prev) => ({
-          ...prev,
-          [property.id]: { state: "error", message, kind },
-        }));
-      }
-    },
-    [address, fetchClaimable, onClaimSuccess],
-  );
-
-  if (!address) {
-    return (
-      <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center">
-        <p className="text-sm text-gray-600">
-          Connect your wallet to view and claim your rental yield.
-        </p>
-      </div>
-    );
   }
 
-  if (properties.length === 0) {
-    return (
-      <div className="rounded-lg border border-gray-200 bg-white p-6 text-center">
-        <p className="text-sm text-gray-600">
-          You have no properties with claimable yield yet.
-        </p>
-      </div>
-    );
-  }
+  if (!address) return null;
 
   return (
-    <div className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-900">Claim Rental Yield</h2>
+    <section aria-labelledby="claim-yield-title" className="space-y-3">
+      <h2 id="claim-yield-title" className="text-lg font-semibold">
+        {t('title')}
+      </h2>
 
-      <ul className="space-y-3">
-        {properties.map((property) => {
-          const claimableState = claimable[property.id];
-          const status = statuses[property.id] ?? { state: "idle" as const };
-          const amount = claimableState?.amount ?? null;
-          const isLoading = claimableState?.loading ?? false;
-          const loadError = claimableState?.error ?? null;
-          const isPending = status.state === "pending";
-          const isZero = amount !== null && amount === 0n;
-          const disabled = isPending || isLoading || amount === null || isZero;
+      {properties.length === 0 ? (
+        <p className="text-muted text-sm">{t('empty')}</p>
+      ) : (
+        <ul className="space-y-3">
+          {properties.map((property) => {
+            const amount = claimable[property.id] ?? { state: 'loading' };
+            const status = statuses[property.id] ?? { state: 'idle' };
+            const isPending = status.state === 'pending';
+            const canClaim = amount.state === 'ready' && amount.amount > 0n && !isPending;
 
-          return (
-            <li
-              key={property.id}
-              className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
-            >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-gray-900">{property.name}</p>
-                  <p className="mt-1 text-xs text-gray-500">
-                    Claimable:{" "}
-                    {isLoading ? (
-                      <span className="text-gray-400">Loading…</span>
-                    ) : loadError ? (
-                      <span className="text-red-600">Unavailable</span>
-                    ) : (
-                      <span className="font-semibold text-gray-900">{formatAmount(amount)}</span>
-                    )}
-                  </p>
-                  {loadError && (
-                    <p className="mt-1 text-xs text-red-600">{loadError}</p>
+            return (
+              <li key={property.id}>
+                <Card className="space-y-3">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{property.name}</p>
+                      <p className="text-muted mt-1 text-sm">
+                        {t('claimable')}:{' '}
+                        {amount.state === 'loading' ? (
+                          tCommon('loading')
+                        ) : amount.state === 'error' ? (
+                          <span className="text-danger">{tCommon('unavailable')}</span>
+                        ) : (
+                          <span className="text-text font-semibold">
+                            {formatTokenAmount(amount.amount)}
+                          </span>
+                        )}
+                      </p>
+                    </div>
+                    <Button onClick={() => void handleClaim(property)} disabled={!canClaim}>
+                      {isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                      ) : (
+                        <HandCoins className="h-4 w-4" aria-hidden />
+                      )}
+                      {isPending ? t('claiming') : t('claim')}
+                    </Button>
+                  </div>
+
+                  {status.state === 'success' && (
+                    <Alert variant="success" title={t('success')}>
+                      <a
+                        href={status.explorerUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary inline-flex items-center gap-1 underline"
+                      >
+                        {t('viewTx')}
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+                      </a>
+                    </Alert>
                   )}
-                </div>
 
-                <button
-                  type="button"
-                  onClick={() => void handleClaim(property)}
-                  disabled={disabled}
-                  className="inline-flex items-center justify-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-gray-500"
-                >
-                  {isPending && (
-                    <span
-                      className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
-                      aria-hidden="true"
-                    />
+                  {status.state === 'error' && (
+                    <Alert
+                      variant="error"
+                      title={
+                        status.kind === 'signature-rejected' ||
+                        status.kind === 'simulation' ||
+                        status.kind === 'not-funded'
+                          ? t(`errorTitle.${status.kind}`)
+                          : t('errorTitle.other')
+                      }
+                      action={
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => void handleClaim(property)}
+                        >
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                          {tCommon('retry')}
+                        </Button>
+                      }
+                    >
+                      {status.kind === 'signature-rejected' ? t('rejectedBody') : status.message}
+                    </Alert>
                   )}
-                  {isPending ? "Claiming…" : "Claim"}
-                </button>
-              </div>
-
-              {status.state === "success" && (
-                <div className="mt-3 rounded-md bg-green-50 p-3 text-sm text-green-800">
-                  <p className="font-medium">Yield claimed successfully.</p>
-                  <a
-                    href={status.explorerUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-block break-all text-green-700 underline hover:text-green-900"
-                  >
-                    View transaction on Stellar Expert
-                  </a>
-                </div>
-              )}
-
-              {status.state === "error" && (
-                <div className="mt-3 rounded-md bg-red-50 p-3 text-sm text-red-800">
-                  <p className="font-medium">
-                    {status.kind === "rejected"
-                      ? "Signature rejected"
-                      : status.kind === "simulation"
-                        ? "Simulation failed"
-                        : "Claim failed"}
-                  </p>
-                  <p className="mt-1 break-words">{status.message}</p>
-                  <button
-                    type="button"
-                    onClick={() => void handleClaim(property)}
-                    className="mt-2 rounded-md border border-red-300 bg-white px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
-                  >
-                    Retry
-                  </button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
+
+export default ClaimYield;

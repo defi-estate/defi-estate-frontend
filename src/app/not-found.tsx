@@ -1,22 +1,17 @@
-import Link from 'next/link';
+'use client';
 
-import { Button } from '@/components/ui/Button';
+import NextError from 'next/error';
 
-export default function NotFound() {
+/**
+ * Rendered for requests the locale middleware does not match (for example a
+ * path with a dot in it). Localized 404s are handled by app/[locale]/not-found.tsx.
+ */
+export default function GlobalNotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background px-4 py-16 text-center">
-      <p className="text-sm font-semibold uppercase tracking-wide text-primary">
-        404
-      </p>
-      <h1 className="text-3xl font-bold text-foreground sm:text-4xl">
-        Page not found
-      </h1>
-      <p className="max-w-md text-base text-muted-foreground">
-        The page you are looking for does not exist or may have been moved.
-      </p>
-      <Button asChild>
-        <Link href="/properties">Browse properties</Link>
-      </Button>
-    </main>
+    <html lang="en">
+      <body>
+        <NextError statusCode={404} />
+      </body>
+    </html>
   );
 }

@@ -1,172 +1,280 @@
 {
-  "Metadata": {
-    "title": "defi-estate",
-    "description": "Invierte en bienes raíces tokenizados con transparencia y liquidez."
+  "metadata": {
+    "description": "Sé dueño de fracciones de inmuebles que generan ingresos en Stellar y cobra rendimiento por alquiler."
   },
-  "Common": {
-    "appName": "defi-estate",
-    "loading": "Cargando...",
-    "error": "Ocurrió un error",
+  "common": {
+    "skipToContent": "Saltar al contenido",
+    "loading": "Cargando…",
     "retry": "Reintentar",
     "cancel": "Cancelar",
-    "confirm": "Confirmar",
-    "save": "Guardar",
-    "close": "Cerrar",
-    "back": "Volver",
-    "next": "Siguiente",
     "previous": "Anterior",
-    "search": "Buscar",
-    "submit": "Enviar",
-    "learnMore": "Saber más",
-    "comingSoon": "Próximamente",
-    "notFound": "No encontrado",
-    "yes": "Sí",
-    "no": "No"
+    "next": "Siguiente",
+    "unavailable": "No disponible"
   },
-  "Navigation": {
-    "home": "Inicio",
+  "nav": {
+    "primary": "Principal",
     "properties": "Propiedades",
-    "invest": "Invertir",
     "portfolio": "Portafolio",
-    "about": "Acerca de",
-    "dashboard": "Panel",
-    "connectWallet": "Conectar billetera",
-    "disconnect": "Desconectar",
     "language": "Idioma",
-    "selectLanguage": "Seleccionar idioma"
+    "openMenu": "Abrir menú",
+    "closeMenu": "Cerrar menú",
+    "switchToDark": "Cambiar a tema oscuro",
+    "switchToLight": "Cambiar a tema claro"
   },
-  "Languages": {
-    "en": "Inglés",
-    "es": "Español"
+  "footer": {
+    "label": "Pie de página",
+    "tagline": "defi-estate · inmuebles tokenizados en Stellar",
+    "properties": "Propiedades",
+    "portfolio": "Portafolio",
+    "network": "Red: {network}",
+    "disclaimer": "Los rendimientos son estimaciones, no garantías. El valor de los inmuebles y los ingresos por alquiler pueden subir o bajar."
   },
-  "Home": {
-    "heroTitle": "Invierte en bienes raíces tokenizados",
-    "heroSubtitle": "Accede a oportunidades inmobiliarias con transparencia y liquidez.",
-    "ctaPrimary": "Explorar propiedades",
-    "ctaSecondary": "Cómo funciona",
-    "featuredTitle": "Propiedades destacadas",
-    "featuredSubtitle": "Descubre nuestras oportunidades de inversión más recientes.",
-    "stats": {
-      "totalValue": "Valor total bloqueado",
-      "investors": "Inversores activos",
-      "properties": "Propiedades listadas",
-      "countries": "Países soportados"
-    }
-  },
-  "Properties": {
-    "title": "Propiedades",
-    "subtitle": "Explora las propiedades disponibles para invertir.",
-    "empty": "No hay propiedades disponibles en este momento.",
-    "filters": {
-      "title": "Filtros",
-      "location": "Ubicación",
-      "priceRange": "Rango de precio",
-      "type": "Tipo",
-      "all": "Todos"
-    },
-    "card": {
-      "price": "Precio",
-      "roi": "ROI estimado",
-      "occupancy": "Ocupación",
-      "funded": "Financiado",
-      "viewDetails": "Ver detalles"
-    },
-    "types": {
-      "residential": "Residencial",
-      "commercial": "Comercial",
-      "industrial": "Industrial",
-      "land": "Terreno"
-    }
-  },
-  "PropertyDetail": {
-    "overview": "Resumen",
-    "location": "Ubicación",
-    "financials": "Finanzas",
-    "documents": "Documentos",
-    "investNow": "Invertir ahora",
-    "minimumInvestment": "Inversión mínima",
-    "expectedReturn": "Retorno esperado",
-    "duration": "Duración",
-    "months": "{count, plural, one {# mes} other {# meses}}",
-    "tokenPrice": "Precio del token",
-    "tokensAvailable": "Tokens disponibles",
-    "description": "Descripción"
-  },
-  "Invest": {
-    "title": "Invertir",
-    "amount": "Monto",
-    "amountPlaceholder": "Ingresa el monto a invertir",
-    "estimatedTokens": "Tokens estimados",
-    "estimatedReturn": "Retorno estimado",
-    "confirmInvestment": "Confirmar inversión",
-    "success": "Inversión realizada con éxito",
-    "failure": "No se pudo completar la inversión",
-    "insufficientFunds": "Fondos insuficientes",
-    "connectPrompt": "Conecta tu billetera para invertir"
-  },
-  "Portfolio": {
-    "title": "Mi portafolio",
-    "subtitle": "Revisa tus inversiones y su rendimiento.",
-    "empty": "Aún no tienes inversiones.",
-    "totalInvested": "Total invertido",
-    "currentValue": "Valor actual",
-    "totalReturn": "Retorno total",
-    "activeInvestments": "Inversiones activas",
-    "table": {
-      "property": "Propiedad",
-      "invested": "Invertido",
-      "value": "Valor",
-      "return": "Retorno",
-      "status": "Estado"
-    },
-    "status": {
-      "active": "Activa",
-      "pending": "Pendiente",
-      "completed": "Completada"
-    }
-  },
-  "Dashboard": {
-    "title": "Panel",
-    "welcome": "Bienvenido, {name}",
-    "summary": "Resumen",
-    "recentActivity": "Actividad reciente",
-    "noActivity": "No hay actividad reciente."
-  },
-  "About": {
-    "title": "Acerca de",
-    "mission": "Nuestra misión",
-    "missionText": "Democratizar el acceso a la inversión inmobiliaria mediante la tokenización.",
-    "team": "Equipo",
-    "contact": "Contacto"
-  },
-  "Wallet": {
+  "wallet": {
     "connect": "Conectar billetera",
-    "connecting": "Conectando...",
-    "connected": "Conectada",
+    "connecting": "Conectando…",
     "disconnect": "Desconectar",
-    "address": "Dirección",
-    "network": "Red",
-    "wrongNetwork": "Red incorrecta",
-    "switchNetwork": "Cambiar red"
+    "disconnected": "Billetera desconectada",
+    "copyAddress": "Copiar dirección",
+    "copied": "¡Copiada!",
+    "copyFailed": "No se pudo copiar la dirección",
+    "accountMenu": "Billetera {address}",
+    "notInstalled": "Freighter no está instalado. Instala la extensión de Freighter para conectarte.",
+    "rejected": "No se concedió acceso a la billetera.",
+    "error": "No se pudo conectar la billetera. Inténtalo de nuevo.",
+    "networkMismatch": "Freighter está conectado a {actual}, pero esta aplicación espera {expected}. Cambia de red en Freighter."
   },
-  "Errors": {
-    "generic": "Algo salió mal. Por favor, inténtalo de nuevo.",
-    "network": "Error de red. Verifica tu conexión.",
-    "walletNotConnected": "Billetera no conectada.",
-    "invalidAmount": "Monto inválido.",
-    "required": "Este campo es obligatorio.",
-    "notFoundTitle": "Página no encontrada",
-    "notFoundDescription": "La página que buscas no existe.",
-    "goHome": "Ir al inicio"
+  "errors": {
+    "title": "Algo salió mal",
+    "description": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+    "retry": "Intentar de nuevo"
   },
-  "Footer": {
-    "rights": "Todos los derechos reservados.",
-    "privacy": "Privacidad",
-    "terms": "Términos",
-    "contact": "Contacto"
+  "notFound": {
+    "title": "Página no encontrada",
+    "description": "La página que buscas no existe o se ha movido.",
+    "browse": "Ver propiedades"
   },
-  "Format": {
-    "currency": "{value, number, ::currency/USD}",
-    "percent": "{value, number, ::percent}"
+  "home": {
+    "title": "Sé dueño de una parte de inmuebles que generan ingresos",
+    "subtitle": "Compra participaciones fraccionadas de propiedades verificadas en Stellar y recibe tu parte del alquiler directamente en tu billetera.",
+    "browseProperties": "Ver propiedades",
+    "howItWorks": "Cómo funciona",
+    "features": {
+      "fractionalOwnership": {
+        "title": "Propiedad fraccionada",
+        "body": "Cada propiedad se divide en participaciones on-chain, así que puedes empezar con una sola."
+      },
+      "rentalYield": {
+        "title": "Rendimiento por alquiler",
+        "body": "El alquiler se distribuye on-chain entre los accionistas. Reclama tu rendimiento cuando quieras."
+      },
+      "verifiedAssets": {
+        "title": "Activos verificados",
+        "body": "Un operador revisa cada propiedad antes de emitir sus participaciones."
+      }
+    },
+    "steps": {
+      "title": "Cómo funciona",
+      "connect": {
+        "title": "Conecta Freighter",
+        "body": "Usa tu billetera Stellar. Tú firmas cada transacción."
+      },
+      "choose": {
+        "title": "Elige una propiedad",
+        "body": "Compara ubicación, precio por participación y rendimiento esperado."
+      },
+      "earn": {
+        "title": "Gana y reclama",
+        "body": "Mantén participaciones para acumular alquiler y reclámalo desde tu portafolio."
+      }
+    }
+  },
+  "properties": {
+    "title": "Propiedades",
+    "subtitle": "Explora inmuebles tokenizados y compara rendimientos esperados.",
+    "resultCount": "{count, plural, =0 {Ninguna propiedad} one {# propiedad} other {# propiedades}}",
+    "empty": "Todavía no hay propiedades disponibles.",
+    "emptyFiltered": "Ninguna propiedad coincide con estos filtros.",
+    "apiError": "No se pudieron cargar las propiedades: {message}",
+    "filters": {
+      "label": "Filtrar propiedades",
+      "city": "Ciudad",
+      "cityPlaceholder": "Cualquier ciudad",
+      "type": "Tipo",
+      "anyType": "Cualquier tipo",
+      "minYield": "Rendimiento mínimo (%)",
+      "minYieldPlaceholder": "Cualquiera",
+      "apply": "Aplicar filtros",
+      "clear": "Limpiar filtros"
+    },
+    "pagination": {
+      "label": "Paginación",
+      "page": "Página {page} de {total}"
+    }
+  },
+  "propertyCard": {
+    "perShare": "{price} por participación",
+    "yield": "{yield} de rendimiento"
+  },
+  "propertyStatus": {
+    "draft": "Borrador",
+    "pending_review": "En revisión",
+    "tokenized": "Tokenizada",
+    "archived": "Archivada"
+  },
+  "propertyType": {
+    "residential": "Residencial",
+    "commercial": "Comercial",
+    "mixed_use": "Uso mixto",
+    "land": "Terreno"
+  },
+  "propertyDetail": {
+    "back": "Todas las propiedades",
+    "notFound": "Propiedad no encontrada",
+    "metaDescription": "{name} en {city} con un rendimiento esperado de {yield}.",
+    "location": "{address}, {city}, {country}",
+    "noImage": "No hay imagen disponible",
+    "valuation": "Valoración",
+    "sharePrice": "Precio por participación",
+    "totalShares": "Participaciones totales",
+    "expectedYield": "Rendimiento esperado",
+    "about": "Sobre esta propiedad",
+    "funding": {
+      "title": "Progreso de financiación",
+      "label": "Participaciones vendidas",
+      "unavailable": "El progreso de financiación no está disponible en este momento.",
+      "sold": "{sold} de {max} participaciones vendidas",
+      "funded": "{percent}% financiado"
+    }
+  },
+  "gallery": {
+    "label": "Fotos de {name}",
+    "image": "Foto {index} de {total}",
+    "previous": "Foto anterior",
+    "next": "Foto siguiente",
+    "show": "Mostrar foto {index}"
+  },
+  "yieldCalculator": {
+    "title": "Calculadora de rendimiento",
+    "shares": "Número de participaciones",
+    "help": "Introduce un número entero entre 1 y {max}.",
+    "error": "Introduce un número entero entre 1 y {max}.",
+    "totalCost": "Coste total",
+    "yearly": "Ingreso anual estimado",
+    "monthly": "Ingreso mensual estimado",
+    "disclaimer": "El rendimiento es una estimación basada en el rendimiento esperado y no garantiza ingresos futuros. Los resultados reales pueden variar."
+  },
+  "portfolio": {
+    "title": "Mi portafolio",
+    "subtitle": "Participaciones que tienes en propiedades tokenizadas y su valor.",
+    "history": "Historial de transacciones",
+    "connectTitle": "Conecta tu billetera",
+    "connectBody": "Conecta Freighter para ver las propiedades en las que tienes participaciones.",
+    "error": "No se pudo cargar tu portafolio: {message}",
+    "emptyTitle": "Aún no tienes participaciones",
+    "emptyBody": "No tienes participaciones en ninguna propiedad tokenizada.",
+    "browse": "Ver propiedades",
+    "totalValue": "Valor estimado",
+    "annualYield": "Rendimiento anual esperado",
+    "holdings": "Participaciones",
+    "sharesHeld": "Participaciones",
+    "value": "Valor al precio actual",
+    "viewProperty": "Ver propiedad",
+    "partial": "No se pudieron leer los saldos de {count, plural, one {# propiedad} other {# propiedades}} y no están incluidos."
+  },
+  "claim": {
+    "title": "Reclamar rendimiento",
+    "empty": "Ninguna de tus propiedades tiene todavía un distribuidor de rendimiento.",
+    "distributor": "Todas las propiedades",
+    "claimable": "Reclamable",
+    "claim": "Reclamar",
+    "claiming": "Reclamando…",
+    "success": "Rendimiento reclamado",
+    "viewTx": "Ver transacción en Stellar Expert",
+    "errorTitle": {
+      "signature-rejected": "Firma rechazada",
+      "simulation": "Falló la simulación",
+      "not-funded": "Cuenta sin fondos",
+      "other": "No se pudo reclamar"
+    },
+    "rejectedBody": "Rechazaste la firma en Freighter. No se envió ninguna transacción."
+  },
+  "history": {
+    "title": "Historial de transacciones",
+    "subtitle": "Tus emisiones, transferencias y reclamaciones de rendimiento.",
+    "back": "Portafolio",
+    "export": "Exportar CSV",
+    "connectTitle": "No hay billetera conectada",
+    "connectBody": "Conecta tu billetera para ver tu historial de transacciones.",
+    "emptyTitle": "Aún no hay transacciones",
+    "emptyBody": "Tus transferencias, emisiones y reclamaciones de rendimiento aparecerán aquí.",
+    "error": "No se pudo cargar el historial: {message}",
+    "columns": {
+      "date": "Fecha",
+      "property": "Propiedad",
+      "type": "Tipo",
+      "amount": "Cantidad",
+      "transaction": "Transacción"
+    },
+    "view": "Ver",
+    "types": {
+      "mint": "Emisión",
+      "transfer": "Transferencia",
+      "yield_claim": "Reclamación de rendimiento"
+    }
+  },
+  "operator": {
+    "checking": "Comprobando acceso…",
+    "deniedTitle": "Acceso denegado",
+    "deniedBody": "Necesitas una cuenta de operador para ver esta página.",
+    "home": "Volver al inicio",
+    "kyc": {
+      "title": "Cola de revisión KYC",
+      "subtitle": "Aprueba o rechaza las verificaciones pendientes de inversores.",
+      "refresh": "Actualizar",
+      "loadError": "No se pudieron cargar las solicitudes pendientes: {message}",
+      "actionError": "No se pudo actualizar la solicitud: {message}",
+      "empty": "No hay solicitudes KYC pendientes.",
+      "submitted": "Enviada {date}",
+      "note": "Nota (opcional)",
+      "notePlaceholder": "Añade una nota para esta decisión",
+      "approve": "Aprobar",
+      "approving": "Aprobando…",
+      "approved": "Solicitud aprobada",
+      "reject": "Rechazar",
+      "rejecting": "Rechazando…",
+      "rejected": "Solicitud rechazada",
+      "confirmReject": "¿Rechazar esta solicitud? No se puede deshacer.",
+      "confirm": "Confirmar rechazo",
+      "cancel": "Cancelar",
+      "status": {
+        "pending": "Pendiente",
+        "approved": "Aprobada",
+        "rejected": "Rechazada"
+      }
+    },
+    "newProperty": {
+      "title": "Registrar una propiedad",
+      "subtitle": "El backend emite las participaciones tras la revisión.",
+      "fields": {
+        "name": "Nombre",
+        "description": "Descripción",
+        "type": "Tipo",
+        "location": "Ubicación",
+        "valuation": "Valoración (USD)",
+        "totalShares": "Participaciones totales",
+        "expectedYield": "Rendimiento esperado (%)"
+      },
+      "sharePrice": "Precio por participación",
+      "submit": "Registrar propiedad",
+      "submitting": "Registrando…",
+      "success": "Propiedad registrada",
+      "serverError": "No se pudo registrar la propiedad: {message}",
+      "validation": {
+        "required": "Este campo es obligatorio.",
+        "positive": "Introduce un número mayor que cero.",
+        "wholeNumber": "Introduce un número entero.",
+        "percent": "Introduce un porcentaje entre 0 y 100."
+      }
+    }
   }
 }

@@ -1,6 +1,12 @@
 'use client';
 
-import { useId, useMemo, useState } from 'react';
+import { useId, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { Calculator } from 'lucide-react';
+import { Card } from '@/components/ui/Card';
+import { Field } from '@/components/ui/Field';
+import { Input } from '@/components/ui/Input';
+import { formatUsdCents } from '@/lib/format';
 import { calculateYield } from '@/lib/yield';
 
 export interface YieldCalculatorProps {
@@ -9,72 +15,59 @@ export interface YieldCalculatorProps {
   availableShares: number;
 }
 
-function formatUsdFromCents(cents: number): string {
-  return new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(cents / 100);
+/** Parses the shares input, returning null unless it is a whole number in range. */
+export function parseShares(raw: string, max: number): number | null {
+  if (!/^\d+$/.test(raw.trim())) return null;
+  const value = Number(raw);
+  return value >= 1 && value <= max ? value : null;
 }
 
-export default function YieldCalculator({
+/** Nearest valid share count for invalid input, so the figures never go blank. */
+function clampShares(raw: string, max: number): number {
+  const value = Math.trunc(Number(raw));
+  return Number.isFinite(value) ? Math.min(max, Math.max(1, value)) : 1;
+}
+
+export function YieldCalculator({
   sharePriceUsdCents,
   expectedYieldBps,
   availableShares,
 }: YieldCalculatorProps) {
-  const inputId = useId();
-  const helpId = useId();
-  const errorId = useId();
-  const noteId = useId();
+  const t = useTranslations('yieldCalculator');
+  const locale = useLocale();
+  const headingId = useId();
 
   const maxShares = Math.max(1, Math.floor(availableShares));
-  const [rawValue, setRawValue] = useState<string>('1');
+  const [rawValue, setRawValue] = useState('1');
+  const shares = parseShares(rawValue, maxShares);
+  const showError = rawValue.trim() !== '' && shares === null;
 
-  const parsed = Number.parseInt(rawValue, 10);
-  const isValid =
-    rawValue.trim() !== '' &&
-    Number.isFinite(parsed) &&
-    parsed >= 1 &&
-    parsed <= maxShares;
+  const result = calculateYield({
+    shares: shares ?? clampShares(rawValue, maxShares),
+    sharePriceUsdCents,
+    expectedYieldBps,
+  });
 
-  const clampedShares = isValid
-    ? parsed
-    : Math.min(maxShares, Math.max(1, Number.isFinite(parsed) ? parsed : 1));
-
-  const result = useMemo(
-    () =>
-      calculateYield({
-        shares: clampedShares,
-        sharePriceUsdCents,
-        expectedYieldBps,
-      }),
-    [clampedShares, sharePriceUsdCents, expectedYieldBps],
-  );
-
-  const showError = rawValue.trim() !== '' && !isValid;
+  const stats = [
+    { label: t('totalCost'), value: result.totalCostUsdCents },
+    { label: t('yearly'), value: result.yearlyIncomeUsdCents },
+    { label: t('monthly'), value: result.monthlyIncomeUsdCents },
+  ];
 
   return (
-    <section
-      className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
-      aria-labelledby={`${inputId}-heading`}
-    >
-      <h2
-        id={`${inputId}-heading`}
-        className="text-base font-semibold text-gray-900"
-      >
-        Yield calculator
+    <Card aria-labelledby={headingId} className="space-y-4" role="region">
+      <h2 id={headingId} className="flex items-center gap-2 text-base font-semibold">
+        <Calculator className="text-primary h-5 w-5" aria-hidden />
+        {t('title')}
       </h2>
 
-      <div className="mt-3">
-        <label
-          htmlFor={inputId}
-          className="block text-sm font-medium text-gray-700"
-        >
-          Number of shares
-        </label>
-        <input
-          id={inputId}
+      <Field
+        label={t('shares')}
+        hint={t('help', { max: maxShares.toLocaleString(locale) })}
+        error={showError ? t('error', { max: maxShares.toLocaleString(locale) }) : undefined}
+        className="max-w-xs"
+      >
+        <Input
           type="number"
           inputMode="numeric"
           min={1}
@@ -82,51 +75,21 @@ export default function YieldCalculator({
           step={1}
           value={rawValue}
           onChange={(event) => setRawValue(event.target.value)}
-          aria-describedby={showError ? `${helpId} ${errorId}` : helpId}
-          aria-invalid={showError || undefined}
-          className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
         />
-        <p id={helpId} className="mt-1 text-xs text-gray-500">
-          Enter a whole number between 1 and {maxShares}.
-        </p>
-        {showError && (
-          <p id={errorId} role="alert" className="mt-1 text-xs text-red-600">
-            Please enter a whole number between 1 and {maxShares}.
-          </p>
-        )}
-      </div>
+      </Field>
 
-      <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            Total cost
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-gray-900">
-            {formatUsdFromCents(result.totalCostUsdCents)}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            Estimated yearly income
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-gray-900">
-            {formatUsdFromCents(result.yearlyIncomeUsdCents)}
-          </dd>
-        </div>
-        <div>
-          <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            Estimated monthly income
-          </dt>
-          <dd className="mt-1 text-lg font-semibold text-gray-900">
-            {formatUsdFromCents(result.monthlyIncomeUsdCents)}
-          </dd>
-        </div>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-live="polite">
+        {stats.map(({ label, value }) => (
+          <div key={label} className="bg-surface-raised rounded-md p-3">
+            <dt className="text-muted text-xs font-medium tracking-wide uppercase">{label}</dt>
+            <dd className="mt-1 text-lg font-semibold">{formatUsdCents(value, locale)}</dd>
+          </div>
+        ))}
       </dl>
 
-      <p id={noteId} className="mt-4 text-xs text-gray-500">
-        Yield is an estimate based on the expected yield and is not a guarantee
-        of future income. Actual returns may vary.
-      </p>
-    </section>
+      <p className="text-muted text-xs">{t('disclaimer')}</p>
+    </Card>
   );
 }
+
+export default YieldCalculator;

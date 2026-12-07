@@ -30,14 +30,35 @@ Rules for contributors:
 - Check new UI in both themes and keep text/background pairs at WCAG AA contrast.
 
 ## Components
-=======
 
-Shared components live in `src/components/ui`:
+Shared components live in `src/components/ui`. Each has a story in Storybook (`bun run storybook`), with a toolbar switch for both themes.
 
-- `Button` with `primary` and `secondary` variants
-- `Card`
-- `Skeleton`
-- `Toast` with `Toaster` provider and `useToast` hook
+| Component                       | Use                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------- |
+| `Button`                        | Actions. Variants `primary`, `secondary`, `ghost`, `danger`; sizes `sm`, `md`. Defaults to `type="button"`. |
+| `ButtonLink`                    | Navigation that looks like a button. Locale-aware (`@/i18n/routing` `Link`). Never wrap a `Button` in a link. |
+| `buttonClasses()`               | Button styling for other elements, such as an in-page anchor.                             |
+| `Card`                          | Surfaces: `bg-surface`, `border-border`, `rounded-card`.                                  |
+| `Field`                         | Label, control, hint and error, linked with `aria-describedby` / `aria-invalid`.          |
+| `Input`, `Textarea`, `Select`   | Form controls sharing one style; invalid state comes from `Field`.                       |
+| `Alert`                         | Inline messages: `info`, `success`, `warning`, `error` (errors use `role="alert"`).       |
+| `Badge`                         | Status pills: `neutral`, `primary`, `warning`, `danger`.                                  |
+| `EmptyState`                    | Nothing-to-show placeholder with optional icon and action.                                |
+| `ProgressBar`                   | Accessible progress (`role="progressbar"`), e.g. funding.                                 |
+| `Skeleton`                      | Loading placeholder.                                                                      |
+| `Toast`                         | Transient notifications via `Toaster` + `useToast`.                                       |
+
+Tints such as `bg-primary/10` or `border-danger/40` are fine: they are derived from tokens, so they follow the theme.
+
+### Forms
+
+```tsx
+<Field label={t('fields.name')} hint={t('hints.name')} error={errors.name?.message}>
+  <Input {...register('name')} />
+</Field>
+```
+
+`Field` fills in the control's `id` when it has none, so labels always work.
 
 ### Toast
 
@@ -68,7 +89,9 @@ Behaviour:
 
 Where it is used:
 
-- `src/components/wallet/ConnectWallet.tsx` — connection errors
+- `src/components/wallet/ConnectWallet.tsx` — connection errors, disconnect
+- `src/components/portfolio/ClaimYield.tsx` — successful claims
+- `src/app/[locale]/operator/*` — review and registration results
 
 ### Skeleton
 
@@ -78,6 +101,7 @@ Props:
 
 | Prop        | Type                  | Default | Description                                              |
 | ----------- | --------------------- | ------- | -------------------------------------------------------- |
+| `size`      | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | — | Preset size. Omit it when sizing with `className` |
 | `className` | `string`              | —       | Extra utility classes; use to set size, shape and layout |
 | `...props`  | `HTMLAttributes<HTMLDivElement>` | — | Any other `div` attributes are forwarded to the root element |
 
@@ -85,7 +109,7 @@ Token usage:
 
 - Background: `bg-surface-raised` (never a raw color value)
 - Corner radius: `rounded-card` (from `--radius-card`)
-- Subtle pulse animation via `animate-pulse`
+- Subtle pulse animation via `animate-pulse`, disabled under `prefers-reduced-motion`
 
 Example:
 
@@ -96,9 +120,15 @@ Example:
 
 Where it is used:
 
-- `src/app/properties/loading.tsx` — property list loading state
-- `src/app/properties/[id]/loading.tsx` — property detail loading state
+- `src/app/[locale]/properties/loading.tsx` — property list loading state
+- `src/app/[locale]/properties/[id]/loading.tsx` — property detail loading state
+- portfolio, history and KYC pages while data loads
 
 Icons come from `lucide-react` only. Decorative icons get `aria-hidden`.
 
 Add a token or component here before using a new color or pattern in a feature.
+## Copy and formatting
+
+- All user-facing text comes from `messages/<locale>.json` via `next-intl`. A unit test fails when locales drift apart in keys or placeholders.
+- Format money, percentages, numbers and dates with `src/lib/format.ts`, passing the current locale (`useLocale()` / `getLocale()`).
+- Token amounts from contracts are `bigint`; format them with `formatTokenAmount` (`src/lib/stellar.ts`), never through `Number`.

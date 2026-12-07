@@ -48,3 +48,16 @@ export function shortenAddress(address: string, chars = 4): string {
   if (address.length <= chars * 2 + 3) return address;
   return `${address.slice(0, chars)}...${address.slice(-chars)}`;
 }
+export function formatNumber(value: number | bigint, locale: string = DEFAULT_LOCALE): string {
+  return new Intl.NumberFormat(locale).format(value);
+}
+
+/**
+ * Formats an ISO timestamp as a medium date and short time. Returns the input
+ * unchanged when it is not a valid date, so bad data stays visible.
+ */
+export function formatDateTime(iso: string, locale: string = DEFAULT_LOCALE): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+}
