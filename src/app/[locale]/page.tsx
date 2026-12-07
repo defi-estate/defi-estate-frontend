@@ -1,8 +1,10 @@
+import { use } from 'react';
 import { useTranslations } from 'next-intl';
-import { Building2, Coins, ShieldCheck } from 'lucide-react';
-import { Button } from '@/components/ui/Button';
+import { setRequestLocale } from 'next-intl/server';
+import { ArrowRight, Building2, Coins, ShieldCheck } from 'lucide-react';
+import { buttonClasses } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
-import { Link } from '@/i18n/routing';
 
 const FEATURES = [
   { icon: Building2, key: 'fractionalOwnership' },
@@ -10,26 +12,27 @@ const FEATURES = [
   { icon: ShieldCheck, key: 'verifiedAssets' },
 ] as const;
 
-export default function HomePage() {
-  const t = useTranslations('Home');
+const STEPS = ['connect', 'choose', 'earn'] as const;
+
+export default function HomePage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = use(params);
+  setRequestLocale(locale);
+  const t = useTranslations('home');
 
   return (
-    <div className="space-y-16">
+    <div className="space-y-20">
       <section className="space-y-6 pt-8 text-center">
-        <h1 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
+        <h1 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
           {t('title')}
         </h1>
-        <p className="text-muted-foreground mx-auto max-w-2xl text-lg">{t('subtitle')}</p>
+        <p className="text-muted mx-auto max-w-2xl text-lg text-balance">{t('subtitle')}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Link href="/properties">
-            <Button>{t('browseProperties')}</Button>
-          </Link>
-          <a
-            href="https://developers.stellar.org/docs/build/smart-contracts/overview"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            <Button variant="secondary">{t('howItWorks')}</Button>
+          <ButtonLink href="/properties">
+            {t('browseProperties')}
+            <ArrowRight className="h-4 w-4" aria-hidden />
+          </ButtonLink>
+          <a href="#how-it-works" className={buttonClasses({ variant: 'secondary' })}>
+            {t('howItWorks')}
           </a>
         </div>
       </section>
@@ -39,9 +42,31 @@ export default function HomePage() {
           <Card key={key} className="space-y-3">
             <Icon className="text-primary h-6 w-6" aria-hidden />
             <h2 className="font-medium">{t(`features.${key}.title`)}</h2>
-            <p className="text-muted-foreground text-sm">{t(`features.${key}.body`)}</p>
+            <p className="text-muted text-sm">{t(`features.${key}.body`)}</p>
           </Card>
         ))}
+      </section>
+
+      <section id="how-it-works" aria-labelledby="how-it-works-title" className="scroll-mt-24 space-y-6">
+        <h2 id="how-it-works-title" className="text-2xl font-semibold">
+          {t('steps.title')}
+        </h2>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step} className="border-border flex gap-4 rounded-card border p-5">
+              <span
+                className="bg-primary/15 text-primary flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-semibold"
+                aria-hidden
+              >
+                {index + 1}
+              </span>
+              <div className="space-y-1">
+                <h3 className="font-medium">{t(`steps.${step}.title`)}</h3>
+                <p className="text-muted text-sm">{t(`steps.${step}.body`)}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
     </div>
   );
