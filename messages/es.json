@@ -224,6 +224,14 @@
   },
   "operator": {
     "checking": "Comprobando acceso…",
+    "checkError": "No se pudo comprobar tu acceso: {message}",
+    "connectTitle": "Conecta tu monedero",
+    "connectBody": "Las páginas de operador necesitan un monedero de operador conectado.",
+    "signInTitle": "Inicia sesión como operador",
+    "signInBody": "Firma un mensaje de un solo uso en Freighter para demostrar que controlas este monedero. No tiene coste.",
+    "signIn": "Iniciar sesión con Freighter",
+    "signingIn": "Esperando la firma…",
+    "signInError": "No se pudo iniciar sesión: {message}",
     "deniedTitle": "Acceso denegado",
     "deniedBody": "Necesitas una cuenta de operador para ver esta página.",
     "home": "Volver al inicio",
@@ -259,7 +267,9 @@
         "name": "Nombre",
         "description": "Descripción",
         "type": "Tipo",
-        "location": "Ubicación",
+        "address": "Dirección",
+        "city": "Ciudad",
+        "country": "Código de país",
         "valuation": "Valoración (USD)",
         "totalShares": "Participaciones totales",
         "expectedYield": "Rendimiento esperado (%)"
@@ -273,8 +283,11 @@
         "required": "Este campo es obligatorio.",
         "positive": "Introduce un número mayor que cero.",
         "wholeNumber": "Introduce un número entero.",
-        "percent": "Introduce un porcentaje entre 0 y 100."
-      }
+        "percent": "Introduce un porcentaje entre 0 y 100.",
+        "tooShort": "Introduce al menos {min} caracteres.",
+        "countryCode": "Introduce un código de país de dos letras."
+      },
+      "countryHint": "Dos letras, p. ej. PT o NG"
     }
   }
 }

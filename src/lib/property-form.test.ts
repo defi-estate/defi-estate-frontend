@@ -8,6 +8,8 @@ import {
 
 const schema = createPropertyFormSchema({
   required: 'required',
+  tooShort: () => 'short',
+  countryCode: 'country',
   positive: 'positive',
   wholeNumber: 'whole',
   percent: 'percent',
@@ -16,7 +18,9 @@ const schema = createPropertyFormSchema({
 const values: PropertyFormValues = {
   name: 'Harbor Lofts',
   description: 'Twelve units by the port.',
-  location: 'Lisbon',
+  address: 'Rua Augusta 120',
+  city: 'Lisbon',
+  country: 'pt',
   type: 'residential',
   valuation: '1500000.50',
   totalShares: '10000',
@@ -35,6 +39,8 @@ describe('property form schema', () => {
 
   it('reports field-level messages', () => {
     expect(errorFor('name', '  ')).toBe('required');
+    expect(errorFor('name', 'ab')).toBe('short');
+    expect(errorFor('country', 'Portugal')).toBe('country');
     expect(errorFor('valuation', '0')).toBe('positive');
     expect(errorFor('totalShares', '10.5')).toBe('whole');
     expect(errorFor('expectedYield', '101')).toBe('percent');
@@ -45,7 +51,8 @@ describe('property form schema', () => {
 describe('toCreatePropertyInput', () => {
   it('converts dollars to cents and percent to basis points', () => {
     expect(toCreatePropertyInput(values)).toMatchObject({
-      valuation: 150_000_050,
+      location: { address: 'Rua Augusta 120', city: 'Lisbon', country: 'PT' },
+      valuationUsdCents: 150_000_050,
       totalShares: 10_000,
       expectedYieldBps: 650,
     });
@@ -55,6 +62,11 @@ describe('toCreatePropertyInput', () => {
 describe('sharePriceCents', () => {
   it('divides valuation by shares', () => {
     expect(sharePriceCents('1000', '8')).toBe(12_500);
+  });
+
+  it('rounds down, like the backend', () => {
+    expect(sharePriceCents('10', '3')).toBe(333);
+    expect(sharePriceCents('20', '3')).toBe(666);
   });
 
   it('returns null for incomplete or invalid input', () => {

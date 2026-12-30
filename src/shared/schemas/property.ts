@@ -1,39 +1,19 @@
 import { z } from 'zod';
 import { PROPERTY_TYPES } from '../types/property';
 
-/** Kept in lockstep with PROPERTY_TYPES so the schema and the type cannot drift. */
-export const propertyTypeSchema = z.enum(PROPERTY_TYPES);
-
+/** Body of `POST /properties`. Must match createPropertySchema in the backend. */
 export const createPropertySchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Name is required')
-    .max(200, 'Name must be at most 200 characters'),
-  description: z
-    .string()
-    .trim()
-    .min(1, 'Description is required')
-    .max(5000, 'Description must be at most 5000 characters'),
-  type: propertyTypeSchema,
-  location: z
-    .string()
-    .trim()
-    .min(1, 'Location is required')
-    .max(500, 'Location must be at most 500 characters'),
-  valuation: z
-    .number({ error: 'Valuation must be a number' })
-    .int('Valuation must be a whole number of cents')
-    .positive('Valuation must be greater than zero'),
-  totalShares: z
-    .number({ error: 'Total shares must be a number' })
-    .int('Total shares must be a whole number')
-    .positive('Total shares must be greater than zero'),
-  expectedYieldBps: z
-    .number({ error: 'Expected yield must be a number' })
-    .int('Expected yield must be a whole number of basis points')
-    .min(0, 'Expected yield cannot be negative')
-    .max(10000, 'Expected yield must be at most 10000 basis points'),
+  name: z.string().trim().min(3).max(120),
+  description: z.string().trim().max(5000).default(''),
+  type: z.enum(PROPERTY_TYPES),
+  location: z.object({
+    address: z.string().trim().min(3).max(200),
+    city: z.string().trim().min(2).max(100),
+    country: z.string().trim().length(2, 'Use an ISO 3166-1 alpha-2 country code'),
+  }),
+  valuationUsdCents: z.number().int().positive(),
+  totalShares: z.number().int().positive().max(1_000_000_000),
+  expectedYieldBps: z.number().int().min(0).max(10_000),
+  imageUrl: z.string().url().nullable().default(null),
 });
-
 export type CreatePropertyInput = z.infer<typeof createPropertySchema>;

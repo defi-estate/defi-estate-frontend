@@ -81,7 +81,7 @@ Every page lives under a locale prefix (`/en`, `/es`). Visiting a path without o
 | `/[locale]/operator/kyc`              | operator     | KYC review queue                                        |
 | `/[locale]/operator/properties/new`   | operator     | Register a property                                     |
 
-Operator pages check the session's role through `GET /auth/me` to decide what to show. The backend authorizes every operator request on its own.
+Operators sign in by signing a one-time message in Freighter (`src/lib/sign-in.ts`); the token is kept in `sessionStorage`. Operator pages check the role through `GET /auth/me` to decide what to show. The backend authorizes every operator request on its own.
 
 ## How it works
 
