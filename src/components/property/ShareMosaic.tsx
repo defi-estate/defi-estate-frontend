@@ -10,7 +10,7 @@ const BUILD_DELAY_MS = 450;
 const BUILD_MS = 1500;
 const TILE_MS = 420;
 /** Edges are traced at a reduced size: fast, and it keeps lines from getting too thin. */
-const TRACE_WIDTH = 760;
+const TRACE_WIDTH = 560;
 const LIFT_RADIUS = 110;
 
 interface ShareMosaicProps {
@@ -67,9 +67,13 @@ export function ShareMosaic({
     const img = frame?.querySelector('img');
     if (!frame || !canvas || !img) return;
 
+    let cancelIdle = () => {};
     const start = () => {
       if (engineRef.current || !img.naturalWidth) return;
-      engineRef.current = createEngine(frame, canvas, img, cols, rows, targetRef.current);
+      // Tracing the photo takes a moment, so let the page finish loading first.
+      cancelIdle = whenIdle(() => {
+        engineRef.current = createEngine(frame, canvas, img, cols, rows, targetRef.current);
+      });
     };
     // Wait until the picture is on screen, so nobody misses the build.
     const observer = new IntersectionObserver(
@@ -85,6 +89,7 @@ export function ShareMosaic({
 
     return () => {
       observer.disconnect();
+      cancelIdle();
       img.removeEventListener('load', start);
       engineRef.current?.destroy();
       engineRef.current = null;
@@ -97,6 +102,15 @@ export function ShareMosaic({
       <canvas ref={canvasRef} aria-hidden className="absolute inset-0 h-full w-full" />
     </div>
   );
+}
+
+function whenIdle(run: () => void): () => void {
+  if (typeof window.requestIdleCallback === 'function') {
+    const handle = window.requestIdleCallback(run, { timeout: 800 });
+    return () => window.cancelIdleCallback(handle);
+  }
+  const handle = window.setTimeout(run, 60);
+  return () => window.clearTimeout(handle);
 }
 
 function createEngine(
@@ -125,10 +139,12 @@ function createEngine(
   let height = 0;
   let photo: HTMLCanvasElement | null = null;
   let blueprint: HTMLCanvasElement | null = null;
+  /** Blueprint plus every sold tile already in place, so each is painted only once. */
+  let settled: HTMLCanvasElement | null = null;
+  let stamped = new Uint8Array(total);
   let accent = '';
   let line = '';
   let raf = 0;
-  const startedAt = performance.now();
   const pointer = { x: 0, y: 0, strength: 0, target: 0 };
 
   function layer(w: number, h: number) {
@@ -191,6 +207,9 @@ function createEngine(
       // Pixels of a cross-origin image cannot be read: the plain grid remains.
     }
     blueprint = sheet;
+    settled = layer(width, height);
+    settled.getContext('2d')!.drawImage(sheet, 0, 0);
+    stamped = new Uint8Array(total);
   }
 
   function resize() {
@@ -206,6 +225,21 @@ function createEngine(
     schedule();
   }
 
+  function box(tile: Tile) {
+    const x = edge(tile.col, cols, width);
+    const y = edge(tile.row, rows, height);
+    const w = edge(tile.col + 1, cols, width) - x;
+    const h = edge(tile.row + 1, rows, height) - y;
+    return [x, y, w, h] as const;
+  }
+
+  /** Copies one tile of the photo (or the blueprint, to remove it) to the settled layer. */
+  function stamp(i: number, on: boolean) {
+    const [x, y, w, h] = box(order[i]!);
+    settled!.getContext('2d')!.drawImage(on ? photo! : blueprint!, x, y, w, h, x, y, w, h);
+    stamped[i] = Number(on);
+  }
+
   /** 0 = not laid, 1 = in place; may overshoot slightly while landing. */
   function presence(i: number, now: number): number {
     const t = Math.min(1, Math.max(0, (now - movedAt[i]!) / TILE_MS));
@@ -215,10 +249,7 @@ function createEngine(
   const isMine = (i: number | undefined) => i !== undefined && i >= sold && i < sold + mine;
 
   function drawTile(tile: Tile, index: number, p: number, lift: number) {
-    const x = edge(tile.col, cols, width);
-    const y = edge(tile.row, rows, height);
-    const w = edge(tile.col + 1, cols, width) - x;
-    const h = edge(tile.row + 1, rows, height) - y;
+    const [x, y, w, h] = box(tile);
     const scale = p * (1 + lift * 0.16);
     const drop = (1 - p) * h * 1.4 + lift * h * 0.12;
 
@@ -258,15 +289,20 @@ function createEngine(
 
   function draw(now: number) {
     raf = 0;
-    if (!photo || !blueprint) return;
+    if (!photo || !settled) return;
     const still = motion.matches;
     const sweep = still ? 1 : Math.min(1, (now - startedAt) / SWEEP_MS);
     let busy = sweep < 1;
 
+    for (let i = 0; i < total; i++) {
+      const inPlace = laid[i]! && i < sold && (still || now >= Math.max(movedAt[i]!, 0) + TILE_MS);
+      if (inPlace !== Boolean(stamped[i])) stamp(i, inPlace);
+    }
+
     // The drafting pass: the blueprint is drawn over the photo, left to right.
     ctx!.clearRect(0, 0, width, height);
     const reach = Math.ceil(width * (1 - (1 - sweep) ** 2));
-    if (reach > 0) ctx!.drawImage(blueprint, 0, 0, reach, height, 0, 0, reach, height);
+    if (reach > 0) ctx!.drawImage(settled, 0, 0, reach, height, 0, 0, reach, height);
     if (sweep < 1) {
       ctx!.fillStyle = line;
       ctx!.fillRect(reach - 2, 0, Math.max(2, width / 400), height);
@@ -287,7 +323,7 @@ function createEngine(
       const dy = ((tile.row + 0.5) * height) / rows - pointer.y;
       const near = pointer.strength * Math.max(0, 1 - Math.hypot(dx, dy) / radius);
       if (near > 0 || p !== 1) lifted.push([tile, i, p, near]);
-      else drawTile(tile, i, 1, 0);
+      else if (!stamped[i]) drawTile(tile, i, 1, 0);
     }
     // Moving tiles go on top of the ones in place, nearest to the pointer last.
     lifted.sort((a, b) => a[3] - b[3]);
@@ -340,7 +376,9 @@ function createEngine(
   frame.addEventListener('pointermove', onPointerMove);
   frame.addEventListener('pointerleave', onPointerLeave);
 
+  // Prepare the layers first, so the clock starts when there is something to show.
   resize();
+  const startedAt = performance.now();
   setTarget(initial.sold, initial.mine);
 
   return {
