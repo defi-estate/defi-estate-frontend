@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { Link } from '@/i18n/routing';
-import { formatBps, formatNumber, formatUsdCents } from '@/lib/format';
+import { formatBps, formatCountryName, formatNumber, formatUsdCents } from '@/lib/format';
 import { getTokenSupply, type TokenSupply } from '@/lib/soroban';
 import { getProperty } from '@/services/api';
 
@@ -88,7 +88,7 @@ export default async function PropertyPage({ params }: PageProps) {
           {t('location', {
             address: p.location.address,
             city: p.location.city,
-            country: p.location.country,
+            country: formatCountryName(p.location.country, locale),
           })}
         </p>
       </div>

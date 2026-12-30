@@ -61,3 +61,27 @@ export function formatDateTime(iso: string, locale: string = DEFAULT_LOCALE): st
   if (Number.isNaN(date.getTime())) return iso;
   return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 }
+
+const regionNames = new Map<string, Intl.DisplayNames>();
+
+function getRegionNames(locale: string): Intl.DisplayNames {
+  let names = regionNames.get(locale);
+  if (!names) {
+    names = new Intl.DisplayNames([locale], { type: 'region' });
+    regionNames.set(locale, names);
+  }
+  return names;
+}
+
+/**
+ * Shows a two-letter country code as a name in the current language
+ * ("NG" -> "Nigeria"). Unknown or malformed codes pass through unchanged,
+ * so bad data stays visible instead of crashing the card.
+ */
+export function formatCountryName(code: string, locale: string = DEFAULT_LOCALE): string {
+  try {
+    return getRegionNames(locale).of(code.toUpperCase()) ?? code;
+  } catch {
+    return code;
+  }
+}

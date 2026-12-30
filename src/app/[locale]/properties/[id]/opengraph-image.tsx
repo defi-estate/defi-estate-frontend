@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { getTranslations } from 'next-intl/server';
 import { getProperty } from '@/services/api';
-import { formatBps } from '@/lib/format';
+import { formatBps, formatCountryName } from '@/lib/format';
 
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
@@ -26,7 +26,9 @@ export default async function OpenGraphImage({ params }: Props) {
   const result = await getProperty(id);
   const property = result.ok ? result.data : null;
 
-  const location = property ? `${property.location.city}, ${property.location.country}` : '';
+  const location = property
+    ? `${property.location.city}, ${formatCountryName(property.location.country, locale)}`
+    : '';
 
   return new ImageResponse(
     <div
