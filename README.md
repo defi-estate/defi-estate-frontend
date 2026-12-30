@@ -180,3 +180,7 @@ The first e2e run needs a browser: `bunx playwright install --with-deps chromium
 See [CONTRIBUTING.md](CONTRIBUTING.md). In short: one logical change per commit using [Conventional Commits](https://www.conventionalcommits.org/) (`<type>(<scope>): <summary>`, scopes `ui`, `properties`, `wallet`, `shared`, `ci`, `docs`), `make check` and `bun run test:e2e` passing, then a pull request using the template.
 
 Report vulnerabilities privately to the maintainers rather than in a public issue.
+
+## License
+
+[MIT](LICENSE)
