@@ -14,8 +14,9 @@ import { Textarea } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { useAsyncResult } from '@/hooks/useAsyncResult';
-import { formatDateTime } from '@/lib/format';
-import { approveKyc, listPendingKyc, rejectKyc, type KycSubmission } from '@/services/api';
+import { formatDateTime, shortenAddress } from '@/lib/format';
+import { listPendingKyc, reviewKyc } from '@/services/api';
+import type { KycDecision, KycSubmission } from '@/shared';
 
 export default function OperatorKycPage() {
   return (
@@ -34,13 +35,13 @@ function KycQueue() {
   const [reviewed, setReviewed] = useState<Set<string>>(() => new Set());
   const [actionError, setActionError] = useState<string | null>(null);
   const [notes, setNotes] = useState<Record<string, string>>({});
-  const [pending, setPending] = useState<{ id: string; action: 'approve' | 'reject' } | null>(null);
+  const [pending, setPending] = useState<{ id: string; action: KycDecision } | null>(null);
   const [confirmRejectId, setConfirmRejectId] = useState<string | null>(null);
 
   const loading = queue.status === 'loading';
   const loadError = queue.status === 'error' ? queue.message : null;
   const submissions: KycSubmission[] =
-    queue.status === 'ready' ? queue.data.items.filter((s) => !reviewed.has(s.id)) : [];
+    queue.status === 'ready' ? queue.data.filter((s) => !reviewed.has(s.id)) : [];
 
   function refresh() {
     setReviewed(new Set());
@@ -48,11 +49,11 @@ function KycQueue() {
     queue.reload();
   }
 
-  async function review(id: string, action: 'approve' | 'reject') {
+  async function review(id: string, action: KycDecision) {
     setActionError(null);
     setPending({ id, action });
     const note = notes[id]?.trim() || undefined;
-    const result = await (action === 'approve' ? approveKyc(id, note) : rejectKyc(id, note));
+    const result = await reviewKyc(id, action, note);
     setPending(null);
 
     if (!result.ok) {
@@ -66,7 +67,7 @@ function KycQueue() {
       return next;
     });
     setConfirmRejectId(null);
-    toast({ variant: 'success', title: action === 'approve' ? t('approved') : t('rejected') });
+    toast({ variant: 'success', title: action === 'approved' ? t('approved') : t('rejected') });
   }
 
   return (
@@ -102,16 +103,11 @@ function KycQueue() {
                 <Card className="space-y-4">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
-                      <p className="font-medium">
-                        {submission.investorName ??
-                          submission.investorEmail ??
-                          submission.investorId}
+                      <p className="font-mono font-medium" title={submission.userId}>
+                        {shortenAddress(submission.userId)}
                       </p>
-                      {submission.investorEmail && (
-                        <p className="text-muted text-sm">{submission.investorEmail}</p>
-                      )}
                       <p className="text-muted mt-1 text-xs">
-                        {t('submitted', { date: formatDateTime(submission.submittedAt, locale) })}
+                        {t('submitted', { date: formatDateTime(submission.createdAt, locale) })}
                       </p>
                     </div>
                     <Badge variant="warning">{t(`status.${submission.status}`)}</Badge>
@@ -139,7 +135,7 @@ function KycQueue() {
                           <Button
                             variant="danger"
                             size="sm"
-                            onClick={() => void review(submission.id, 'reject')}
+                            onClick={() => void review(submission.id, 'rejected')}
                             disabled={isBusy}
                           >
                             {isBusy ? t('rejecting') : t('confirm')}
@@ -158,11 +154,11 @@ function KycQueue() {
                   ) : (
                     <div className="flex gap-2">
                       <Button
-                        onClick={() => void review(submission.id, 'approve')}
+                        onClick={() => void review(submission.id, 'approved')}
                         disabled={isBusy}
                       >
                         <Check className="h-4 w-4" aria-hidden />
-                        {isBusy && pending?.action === 'approve' ? t('approving') : t('approve')}
+                        {isBusy && pending?.action === 'approved' ? t('approving') : t('approve')}
                       </Button>
                       <Button
                         variant="danger"

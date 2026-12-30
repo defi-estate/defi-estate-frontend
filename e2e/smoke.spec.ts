@@ -23,6 +23,11 @@ test('property list shows cards', async ({ page }) => {
   await expect(page.getByRole('heading', { name: PORTO.name })).toBeVisible();
 });
 
+test('mock mode is labelled as a demo', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.getByText(/these properties are fictional/)).toBeVisible();
+});
+
 test('filters the list by city through the query string', async ({ page }) => {
   await page.goto('/en/properties');
   await page.getByLabel('City').fill('Porto');
@@ -94,4 +99,9 @@ test('portfolio asks to connect a wallet', async ({ page }) => {
   await page.goto('/en/portfolio');
   await expect(page.getByRole('heading', { name: 'My portfolio' })).toBeVisible();
   await expect(page.getByText('Connect Freighter to see the properties')).toBeVisible();
+});
+
+test('operator pages explain that the demo has no backend', async ({ page }) => {
+  await page.goto('/en/operator/kyc');
+  await expect(page.getByText('Not available in the demo')).toBeVisible();
 });

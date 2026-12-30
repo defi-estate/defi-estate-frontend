@@ -61,7 +61,7 @@ describe('listProperties', () => {
     await listProperties({ page: 2, city: 'Lisbon', type: 'land', minYieldBps: 500 });
     const [url] = fetchMock.mock.calls[0] as unknown as [string];
     expect(url).toBe(
-      'http://api.test/properties?page=2&pageSize=12&city=Lisbon&type=land&minYieldBps=500',
+      'http://api.test/properties?page=2&pageSize=12&city=Lisbon&type=land&minYield=500',
     );
   });
 
