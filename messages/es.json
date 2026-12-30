@@ -90,6 +90,11 @@
         "title": "Gana y reclama",
         "body": "Mantén participaciones para acumular alquiler y reclámalo desde tu portafolio."
       }
+    },
+    "house": {
+      "alt": "Casa de madera y vidrio al anochecer con las luces encendidas",
+      "label": "Elige cuántas participaciones añadir",
+      "result": "{count} de {total} participaciones son tuyas"
     }
   },
   "properties": {
@@ -155,7 +160,10 @@
     "image": "Foto {index} de {total}",
     "previous": "Foto anterior",
     "next": "Foto siguiente",
-    "show": "Mostrar foto {index}"
+    "show": "Mostrar foto {index}",
+    "legendSold": "Vendidas",
+    "legendMine": "{count, plural, one {Tu participación} other {Tus # participaciones}}",
+    "legendAvailable": "Disponibles"
   },
   "yieldCalculator": {
     "title": "Calculadora de rendimiento",

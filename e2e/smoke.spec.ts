@@ -105,3 +105,19 @@ test('operator pages explain that the demo has no backend', async ({ page }) => 
   await page.goto('/en/operator/kyc');
   await expect(page.getByText('Not available in the demo')).toBeVisible();
 });
+
+test('the home slider adds your shares to the house', async ({ page }) => {
+  await page.goto('/en');
+  await page.getByLabel('Choose how many shares to add').fill('40');
+  await expect(page.getByText('40 of 176 shares are yours')).toBeVisible();
+});
+
+test('the calculator marks your shares in the property photo', async ({ page }) => {
+  await page.goto(`/en/properties/${LISBON.id}`);
+  await page.getByLabel('Number of shares').fill('900');
+  // The legend needs the live supply; without testnet access the photo is shown complete.
+  if (await page.getByText('Still available').isVisible()) {
+    await expect(page.getByText('Your 900 shares')).toBeVisible();
+  }
+  await expect(page.getByRole('img', { name: 'Photo 1 of 1' })).toBeVisible();
+});

@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Calculator } from 'lucide-react';
+import { useShareSelection } from '@/components/property/ShareSelection';
 import { Card } from '@/components/ui/Card';
 import { Field } from '@/components/ui/Field';
 import { Input } from '@/components/ui/Input';
@@ -36,6 +37,7 @@ export function YieldCalculator({
   const t = useTranslations('yieldCalculator');
   const locale = useLocale();
   const headingId = useId();
+  const selection = useShareSelection();
 
   const maxShares = Math.max(1, Math.floor(availableShares));
   const [rawValue, setRawValue] = useState('1');
@@ -74,7 +76,10 @@ export function YieldCalculator({
           max={maxShares}
           step={1}
           value={rawValue}
-          onChange={(event) => setRawValue(event.target.value)}
+          onChange={(event) => {
+            setRawValue(event.target.value);
+            selection?.setShares(clampShares(event.target.value, maxShares));
+          }}
         />
       </Field>
 

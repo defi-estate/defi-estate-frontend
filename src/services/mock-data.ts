@@ -28,6 +28,7 @@ function property(
 export const MOCK_PROPERTIES: Property[] = [
   property({
     id: 'sunset-apartments',
+    imageUrl: '/photos/sunset-apartments.jpg',
     name: 'Sunset Apartments',
     tokenContractId: 'CAZ6AXA22KQT56OM2H4CS53UGYA53UY5AZZK6WP3BHYCYXTLMKKIBAIP',
     type: 'residential',
@@ -36,6 +37,7 @@ export const MOCK_PROPERTIES: Property[] = [
   }),
   property({
     id: 'harbor-offices',
+    imageUrl: '/photos/harbor-offices.jpg',
     name: 'Harbor Offices',
     tokenContractId: 'CBUVTY4SMYJ2HKUV5BNENXJVDTON2UMIOMSXHMOFPGCSRETO4VUHC3H3',
     type: 'commercial',
@@ -47,6 +49,7 @@ export const MOCK_PROPERTIES: Property[] = [
   }),
   property({
     id: 'riverside-lofts',
+    imageUrl: '/photos/riverside-lofts.jpg',
     name: 'Riverside Lofts',
     tokenContractId: 'CBLCMRO5Y7DLBTOOWHOJMBXYLJ7XH574YYMR33POEVTBHZBFG7ONTYFP',
     type: 'mixed_use',
@@ -55,6 +58,7 @@ export const MOCK_PROPERTIES: Property[] = [
   }),
   property({
     id: 'olive-grove-plot',
+    imageUrl: '/photos/olive-grove-plot.jpg',
     name: 'Olive Grove Plot',
     type: 'land',
     status: 'pending_review',

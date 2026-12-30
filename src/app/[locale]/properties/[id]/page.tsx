@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, Building2, MapPin } from 'lucide-react';
 import { PropertyGallery } from '@/components/property/PropertyGallery';
+import { ShareSelectionProvider } from '@/components/property/ShareSelection';
 import { YieldCalculator } from '@/components/property/YieldCalculator';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
@@ -93,40 +94,52 @@ export default async function PropertyPage({ params }: PageProps) {
         </p>
       </div>
 
-      {p.imageUrl ? (
-        <PropertyGallery images={[p.imageUrl]} propertyName={p.name} />
-      ) : (
-        <div className="bg-surface-raised text-muted flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-card">
-          <Building2 className="h-12 w-12" aria-hidden />
-          <span className="text-sm">{t('noImage')}</span>
-        </div>
-      )}
+      <ShareSelectionProvider>
+        {p.imageUrl ? (
+          <PropertyGallery
+            images={[p.imageUrl]}
+            propertyName={p.name}
+            supply={
+              supply
+                ? { sold: Number(supply.totalSupply), total: Number(supply.maxSupply) }
+                : p.tokenContractId
+                  ? undefined
+                  : { sold: 0, total: p.totalShares }
+            }
+          />
+        ) : (
+          <div className="bg-surface-raised text-muted flex aspect-[16/9] w-full flex-col items-center justify-center gap-2 rounded-card">
+            <Building2 className="h-12 w-12" aria-hidden />
+            <span className="text-sm">{t('noImage')}</span>
+          </div>
+        )}
 
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {stats.map(([label, value]) => (
-          <Card key={label}>
-            <dt className="text-muted text-xs uppercase">{label}</dt>
-            <dd className="mt-1 text-lg font-medium">{value}</dd>
+        <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {stats.map(([label, value]) => (
+            <Card key={label}>
+              <dt className="text-muted text-xs uppercase">{label}</dt>
+              <dd className="mt-1 text-lg font-medium">{value}</dd>
+            </Card>
+          ))}
+        </dl>
+
+        {p.tokenContractId && (
+          <Card>
+            <h2 className="text-muted text-xs uppercase">{t('funding.title')}</h2>
+            {supply ? (
+              <FundingProgress supply={supply} locale={locale} />
+            ) : (
+              <p className="text-muted mt-1 text-sm">{t('funding.unavailable')}</p>
+            )}
           </Card>
-        ))}
-      </dl>
+        )}
 
-      {p.tokenContractId && (
-        <Card>
-          <h2 className="text-muted text-xs uppercase">{t('funding.title')}</h2>
-          {supply ? (
-            <FundingProgress supply={supply} locale={locale} />
-          ) : (
-            <p className="text-muted mt-1 text-sm">{t('funding.unavailable')}</p>
-          )}
-        </Card>
-      )}
-
-      <YieldCalculator
-        sharePriceUsdCents={p.sharePriceUsdCents}
-        expectedYieldBps={p.expectedYieldBps}
-        availableShares={p.totalShares}
-      />
+        <YieldCalculator
+          sharePriceUsdCents={p.sharePriceUsdCents}
+          expectedYieldBps={p.expectedYieldBps}
+          availableShares={p.totalShares}
+        />
+      </ShareSelectionProvider>
 
       {p.description && (
         <section className="space-y-2">

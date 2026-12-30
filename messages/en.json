@@ -90,6 +90,11 @@
         "title": "Earn and claim",
         "body": "Hold shares to accrue rent and claim it from your portfolio."
       }
+    },
+    "house": {
+      "alt": "Timber and glass house at dusk with its lights on",
+      "label": "Choose how many shares to add",
+      "result": "{count} of {total} shares are yours"
     }
   },
   "properties": {
@@ -155,7 +160,10 @@
     "image": "Photo {index} of {total}",
     "previous": "Previous photo",
     "next": "Next photo",
-    "show": "Show photo {index}"
+    "show": "Show photo {index}",
+    "legendSold": "Sold",
+    "legendMine": "{count, plural, one {Your # share} other {Your # shares}}",
+    "legendAvailable": "Still available"
   },
   "yieldCalculator": {
     "title": "Yield calculator",

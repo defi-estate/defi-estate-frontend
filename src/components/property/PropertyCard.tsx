@@ -1,11 +1,15 @@
+import { Suspense } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { Building2, MapPin } from 'lucide-react';
 import type { Property, PropertyStatus } from '@/shared';
+import { PropertyCardPhoto } from '@/components/property/PropertyCardPhoto';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Link } from '@/i18n/routing';
 import { formatBps, formatUsdCents } from '@/lib/format';
+
+const SIZES = '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw';
 
 const STATUS_VARIANT: Record<PropertyStatus, BadgeVariant> = {
   draft: 'neutral',
@@ -29,13 +33,14 @@ export function PropertyCard({ property }: { property: Property }) {
       <Card className="group-hover:border-primary flex h-full flex-col gap-3 overflow-hidden transition-colors">
         <div className="bg-surface-raised relative aspect-[16/9] w-full overflow-hidden rounded-md">
           {property.imageUrl ? (
-            <Image
-              src={property.imageUrl}
-              alt=""
-              fill
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none"
-            />
+            // The plain photo shows while the shares sold are read from the chain.
+            <Suspense
+              fallback={
+                <Image src={property.imageUrl} alt="" fill sizes={SIZES} className="object-cover" />
+              }
+            >
+              <PropertyCardPhoto property={property} src={property.imageUrl} />
+            </Suspense>
           ) : (
             <div className="text-muted flex h-full w-full items-center justify-center">
               <Building2 className="h-10 w-10" aria-hidden />
