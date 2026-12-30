@@ -2,6 +2,7 @@ import { use } from 'react';
 import { useTranslations } from 'next-intl';
 import { setRequestLocale } from 'next-intl/server';
 import { ArrowRight, Building2, Coins, ShieldCheck } from 'lucide-react';
+import { HouseOfShares } from '@/components/home/HouseOfShares';
 import { buttonClasses } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
@@ -21,20 +22,23 @@ export default function HomePage({ params }: { params: Promise<{ locale: string 
 
   return (
     <div className="space-y-20">
-      <section className="space-y-6 pt-8 text-center">
-        <h1 className="mx-auto max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
-          {t('title')}
-        </h1>
-        <p className="text-muted mx-auto max-w-2xl text-lg text-balance">{t('subtitle')}</p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/properties">
-            {t('browseProperties')}
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </ButtonLink>
-          <a href="#how-it-works" className={buttonClasses({ variant: 'secondary' })}>
-            {t('howItWorks')}
-          </a>
+      <section className="grid items-center gap-10 pt-4 lg:grid-cols-[5fr_6fr] lg:gap-14">
+        <div className="space-y-6">
+          <h1 className="text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+            {t('title')}
+          </h1>
+          <p className="text-muted max-w-xl text-lg text-pretty">{t('subtitle')}</p>
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/properties">
+              {t('browseProperties')}
+              <ArrowRight className="h-4 w-4" aria-hidden />
+            </ButtonLink>
+            <a href="#how-it-works" className={buttonClasses({ variant: 'secondary' })}>
+              {t('howItWorks')}
+            </a>
+          </div>
         </div>
+        <HouseOfShares />
       </section>
 
       <section className="grid gap-4 sm:grid-cols-3">

@@ -29,6 +29,10 @@
     "network": "Network: {network}",
     "disclaimer": "Yields are estimates, not guarantees. Property values and rental income can go down as well as up."
   },
+  "demo": {
+    "label": "Demo notice",
+    "body": "Demo: these properties are fictional and nothing here is for sale. The contracts run on Stellar testnet."
+  },
   "wallet": {
     "connect": "Connect wallet",
     "connecting": "Connecting…",
@@ -86,6 +90,11 @@
         "title": "Earn and claim",
         "body": "Hold shares to accrue rent and claim it from your portfolio."
       }
+    },
+    "house": {
+      "alt": "Timber and glass house at dusk with its lights on",
+      "label": "Choose how many shares to add",
+      "result": "{count} of {total} shares are yours"
     }
   },
   "properties": {
@@ -151,7 +160,10 @@
     "image": "Photo {index} of {total}",
     "previous": "Previous photo",
     "next": "Next photo",
-    "show": "Show photo {index}"
+    "show": "Show photo {index}",
+    "legendSold": "Sold",
+    "legendMine": "{count, plural, one {Your # share} other {Your # shares}}",
+    "legendAvailable": "Still available"
   },
   "yieldCalculator": {
     "title": "Yield calculator",
@@ -223,7 +235,18 @@
     }
   },
   "operator": {
+    "demoTitle": "Not available in the demo",
+    "demoBody": "Operator tools need the defi-estate API, and this demo runs without it.",
+    "demoAction": "Browse properties",
     "checking": "Checking access…",
+    "checkError": "Could not check your access: {message}",
+    "connectTitle": "Connect your wallet",
+    "connectBody": "Operator pages need a connected operator wallet.",
+    "signInTitle": "Sign in as an operator",
+    "signInBody": "Sign a one-time message in Freighter to prove you control this wallet. It costs nothing.",
+    "signIn": "Sign in with Freighter",
+    "signingIn": "Waiting for signature…",
+    "signInError": "Could not sign in: {message}",
     "deniedTitle": "Access denied",
     "deniedBody": "You need an operator account to view this page.",
     "home": "Return home",
@@ -259,7 +282,9 @@
         "name": "Name",
         "description": "Description",
         "type": "Type",
-        "location": "Location",
+        "address": "Street address",
+        "city": "City",
+        "country": "Country code",
         "valuation": "Valuation (USD)",
         "totalShares": "Total shares",
         "expectedYield": "Expected yield (%)"
@@ -273,8 +298,11 @@
         "required": "This field is required.",
         "positive": "Enter a number greater than zero.",
         "wholeNumber": "Enter a whole number.",
-        "percent": "Enter a percentage between 0 and 100."
-      }
+        "percent": "Enter a percentage between 0 and 100.",
+        "tooShort": "Enter at least {min} characters.",
+        "countryCode": "Enter a two-letter country code."
+      },
+      "countryHint": "Two letters, e.g. PT or NG"
     }
   }
 }

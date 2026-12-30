@@ -50,6 +50,16 @@ Shared components live in `src/components/ui`. Each has a story in Storybook (`b
 
 Tints such as `bg-primary/10` or `border-danger/40` are fine: they are derived from tokens, so they follow the theme.
 
+### Property photos: the share mosaic
+
+Photos of properties go through `ShareMosaic` (`src/components/property`). It is the one place the app spends motion, because the motion carries information:
+
+1. The photo is traced into a blueprint in the browser, so it works for any uploaded image.
+2. Photo tiles are laid from the ground up until they match the shares sold on-chain. Unsold shares stay a drawing.
+3. Shares the visitor is considering are added next, outlined in `accent`.
+
+The canvas is decorative and `aria-hidden`; the image keeps its alt text and the numbers are always given as text too. With `prefers-reduced-motion` the final picture is drawn at once. Demo photo credits are in `docs/photos.md`.
+
 ### Forms
 
 ```tsx

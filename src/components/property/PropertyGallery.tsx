@@ -5,18 +5,33 @@ import Image from 'next/image';
 import clsx from 'clsx';
 import { useTranslations } from 'next-intl';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShareMosaic } from '@/components/property/ShareMosaic';
+import { useShareSelection } from '@/components/property/ShareSelection';
+import { tilesForShares } from '@/lib/share-mosaic';
+
+const COLS = 24;
+const ROWS = 12;
+const TILES = COLS * ROWS;
 
 interface PropertyGalleryProps {
   images: string[];
   propertyName: string;
+  /** Shares sold and in total. Without it the photo is shown complete. */
+  supply?: { sold: number; total: number };
 }
 
 /** Main image with previous/next controls, thumbnails and arrow-key support. */
-export function PropertyGallery({ images, propertyName }: PropertyGalleryProps) {
+export function PropertyGallery({ images, propertyName, supply }: PropertyGalleryProps) {
   const t = useTranslations('gallery');
+  const selection = useShareSelection();
   const [index, setIndex] = useState(0);
   const total = images.length;
   if (total === 0) return null;
+
+  const sold = supply ? tilesForShares(supply.sold, supply.total, TILES) : TILES;
+  /** Nobody can buy more than what is left. */
+  const shares = supply && selection ? Math.min(selection.shares, supply.total - supply.sold) : 0;
+  const mine = supply ? Math.min(TILES - sold, tilesForShares(shares, supply.total, TILES)) : 0;
 
   const go = (next: number) => setIndex((next + total) % total);
 
@@ -39,13 +54,17 @@ export function PropertyGallery({ images, propertyName }: PropertyGalleryProps) 
         tabIndex={total > 1 ? 0 : undefined}
         onKeyDown={total > 1 ? handleKeyDown : undefined}
       >
-        <Image
+        <ShareMosaic
+          key={images[index]}
           src={images[index]}
           alt={t('image', { index: index + 1, total })}
-          fill
+          cols={COLS}
+          rows={ROWS}
+          sold={sold}
+          mine={mine}
           priority={index === 0}
           sizes="(max-width: 1152px) 100vw, 1152px"
-          className="object-cover"
+          className="h-full w-full"
         />
         {total > 1 && (
           <>
@@ -68,6 +87,29 @@ export function PropertyGallery({ images, propertyName }: PropertyGalleryProps) 
           </>
         )}
       </div>
+      {supply && (
+        <ul className="text-muted flex flex-wrap gap-x-5 gap-y-1 text-sm">
+          <li className="flex items-center gap-2">
+            <span className="bg-text h-3 w-3 rounded-xs" aria-hidden />
+            {t('legendSold')}
+          </li>
+          {mine > 0 && (
+            <li className="flex items-center gap-2">
+              <span
+                className="border-accent bg-accent/30 h-3 w-3 rounded-xs border-2"
+                aria-hidden
+              />
+              {t('legendMine', { count: shares })}
+            </li>
+          )}
+          {sold < TILES && (
+            <li className="flex items-center gap-2">
+              <span className="border-primary h-3 w-3 rounded-xs border" aria-hidden />
+              {t('legendAvailable')}
+            </li>
+          )}
+        </ul>
+      )}
       {total > 1 && (
         <div className="flex gap-2 overflow-x-auto">
           {images.map((src, i) => (

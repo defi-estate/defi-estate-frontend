@@ -5,7 +5,7 @@ export type BadgeVariant = 'neutral' | 'primary' | 'warning' | 'danger';
 
 const VARIANTS: Record<BadgeVariant, string> = {
   neutral: 'bg-surface-raised text-muted',
-  primary: 'bg-primary/15 text-primary',
+  primary: 'bg-primary/10 text-primary',
   warning: 'bg-accent/15 text-accent',
   danger: 'bg-danger/15 text-danger',
 };
