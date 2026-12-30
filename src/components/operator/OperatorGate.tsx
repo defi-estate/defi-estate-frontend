@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { KeyRound, Loader2, ShieldAlert, Wallet } from 'lucide-react';
+import { FlaskConical, KeyRound, Loader2, ShieldAlert, Wallet } from 'lucide-react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -26,6 +26,24 @@ async function loadUser(address: string): Promise<Result<CurrentUser | null>> {
  * backend still authorizes every operator request on its own.
  */
 export function OperatorGate({ children }: { children: ReactNode }) {
+  const t = useTranslations('operator');
+
+  // Demo mode has no backend to sign in to.
+  if (process.env.NEXT_PUBLIC_USE_MOCK_API === 'true') {
+    return (
+      <EmptyState
+        icon={FlaskConical}
+        title={t('demoTitle')}
+        description={t('demoBody')}
+        action={<ButtonLink href="/properties">{t('demoAction')}</ButtonLink>}
+      />
+    );
+  }
+
+  return <SignedInOperator>{children}</SignedInOperator>;
+}
+
+function SignedInOperator({ children }: { children: ReactNode }) {
   const t = useTranslations('operator');
   const { address } = useWallet();
   const user = useAsyncResult(address, () => loadUser(address ?? ''));

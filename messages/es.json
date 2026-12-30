@@ -227,6 +227,9 @@
     }
   },
   "operator": {
+    "demoTitle": "No disponible en la demostración",
+    "demoBody": "Las herramientas de operador necesitan la API de defi-estate, y esta demostración funciona sin ella.",
+    "demoAction": "Ver propiedades",
     "checking": "Comprobando acceso…",
     "checkError": "No se pudo comprobar tu acceso: {message}",
     "connectTitle": "Conecta tu monedero",

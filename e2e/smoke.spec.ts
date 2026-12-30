@@ -100,3 +100,8 @@ test('portfolio asks to connect a wallet', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'My portfolio' })).toBeVisible();
   await expect(page.getByText('Connect Freighter to see the properties')).toBeVisible();
 });
+
+test('operator pages explain that the demo has no backend', async ({ page }) => {
+  await page.goto('/en/operator/kyc');
+  await expect(page.getByText('Not available in the demo')).toBeVisible();
+});

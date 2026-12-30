@@ -227,6 +227,9 @@
     }
   },
   "operator": {
+    "demoTitle": "Not available in the demo",
+    "demoBody": "Operator tools need the defi-estate API, and this demo runs without it.",
+    "demoAction": "Browse properties",
     "checking": "Checking access…",
     "checkError": "Could not check your access: {message}",
     "connectTitle": "Connect your wallet",
