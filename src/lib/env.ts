@@ -3,18 +3,18 @@ import { z } from 'zod';
 const envSchema = z.object({
   NEXT_PUBLIC_API_URL: z
     .string({
-      required_error: 'NEXT_PUBLIC_API_URL is required',
-      invalid_type_error: 'NEXT_PUBLIC_API_URL must be a string',
+      error: (issue) =>
+        issue.input === undefined
+          ? 'NEXT_PUBLIC_API_URL is required'
+          : 'NEXT_PUBLIC_API_URL must be a string',
     })
     .min(1, 'NEXT_PUBLIC_API_URL must not be empty')
     .url('NEXT_PUBLIC_API_URL must be a valid URL'),
   NEXT_PUBLIC_STELLAR_NETWORK: z.enum(['testnet', 'mainnet', 'futurenet'], {
-    errorMap: (issue, ctx) => ({
-      message:
-        issue.code === 'invalid_type' && ctx.data === undefined
-          ? 'NEXT_PUBLIC_STELLAR_NETWORK is required'
-          : 'NEXT_PUBLIC_STELLAR_NETWORK must be one of: testnet, mainnet, futurenet',
-    }),
+    error: (issue) =>
+      issue.input === undefined
+        ? 'NEXT_PUBLIC_STELLAR_NETWORK is required'
+        : 'NEXT_PUBLIC_STELLAR_NETWORK must be one of: testnet, mainnet, futurenet',
   }),
 });
 
