@@ -2,6 +2,7 @@ import { describe, expect, it } from 'bun:test';
 import {
   dollarsToCents,
   formatBps,
+  formatCountryName,
   formatDateTime,
   formatNumber,
   formatUsdCents,
@@ -37,6 +38,19 @@ describe('format helpers', () => {
     expect(dollarsToCents(19.99)).toBe(1999);
     expect(dollarsToCents('0.1')).toBe(10);
     expect(dollarsToCents('abc')).toBeNaN();
+  });
+
+  it('shows country codes as names in the current language', () => {
+    expect(formatCountryName('NG')).toBe('Nigeria');
+    expect(formatCountryName('PT')).toBe('Portugal');
+    expect(formatCountryName('ES', 'es')).toBe('España');
+    expect(formatCountryName('PT', 'es')).toBe('Portugal');
+    expect(formatCountryName('pt')).toBe('Portugal');
+  });
+
+  it('passes unknown or malformed country codes through unchanged', () => {
+    expect(formatCountryName('XX')).toBe('XX');
+    expect(formatCountryName('Portugal')).toBe('Portugal');
   });
 
   it('shortens Stellar addresses', () => {
