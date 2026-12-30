@@ -22,15 +22,15 @@ export const createPropertySchema = z.object({
     .min(1, 'Location is required')
     .max(500, 'Location must be at most 500 characters'),
   valuation: z
-    .number({ invalid_type_error: 'Valuation must be a number' })
+    .number({ error: 'Valuation must be a number' })
     .int('Valuation must be a whole number of cents')
     .positive('Valuation must be greater than zero'),
   totalShares: z
-    .number({ invalid_type_error: 'Total shares must be a number' })
+    .number({ error: 'Total shares must be a number' })
     .int('Total shares must be a whole number')
     .positive('Total shares must be greater than zero'),
   expectedYieldBps: z
-    .number({ invalid_type_error: 'Expected yield must be a number' })
+    .number({ error: 'Expected yield must be a number' })
     .int('Expected yield must be a whole number of basis points')
     .min(0, 'Expected yield cannot be negative')
     .max(10000, 'Expected yield must be at most 10000 basis points'),

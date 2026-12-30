@@ -24,7 +24,7 @@ export function createPropertyFormSchema(m: PropertyFormMessages) {
     name: required(200),
     description: required(5000),
     location: required(500),
-    type: z.enum(PROPERTY_TYPES, { errorMap: () => ({ message: m.required }) }),
+    type: z.enum(PROPERTY_TYPES, { error: () => m.required }),
     valuation: number.refine((v) => Number(v) > 0, m.positive),
     totalShares: number
       .refine((v) => Number(v) > 0, m.positive)
