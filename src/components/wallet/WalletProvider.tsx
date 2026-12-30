@@ -12,6 +12,7 @@ import {
 import { getAddress, getNetwork, isConnected, requestAccess } from '@stellar/freighter-api';
 import { useTranslations } from 'next-intl';
 import { TriangleAlert } from 'lucide-react';
+import { clearSession } from '@/lib/session';
 
 const EXPECTED_NETWORK = process.env.NEXT_PUBLIC_STELLAR_NETWORK;
 
@@ -120,6 +121,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
 
   const disconnect = useCallback(() => {
     writeDisconnectedFlag(true);
+    clearSession();
     setAddress(null);
     setFreighterNetwork(null);
     setError(null);

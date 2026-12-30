@@ -5,12 +5,15 @@
 import type {
   ApiResponse,
   CreatePropertyInput,
+  KycDecision,
+  KycSubmission,
   Paginated,
   Property,
   PropertyType,
   TransactionHistoryItem,
 } from '@/shared';
 import { env } from '@/lib/env';
+import { readSession } from '@/lib/session';
 import { MOCK_HISTORY, MOCK_PROPERTIES } from './mock-data';
 
 export type Result<T> = { ok: true; data: T } | { ok: false; message: string; status?: number };
@@ -68,6 +71,15 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   };
 }
 
+/** `request` with the signed-in user's bearer token. */
+function authorizedRequest<T>(path: string, init: RequestInit = {}): Promise<Result<T>> {
+  const session = readSession();
+  return request(path, {
+    ...init,
+    headers: session ? { ...init.headers, Authorization: `Bearer ${session.token}` } : init.headers,
+  });
+}
+
 function paginate<T>(items: T[], page: number, pageSize: number): Paginated<T> {
   const start = (page - 1) * pageSize;
   return { items: items.slice(start, start + pageSize), page, pageSize, total: items.length };
@@ -108,7 +120,7 @@ export async function listProperties(
   const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
   if (city) params.set('city', city);
   if (type) params.set('type', type);
-  if (minYieldBps !== undefined) params.set('minYieldBps', String(minYieldBps));
+  if (minYieldBps !== undefined) params.set('minYield', String(minYieldBps));
   return request(`/properties?${params.toString()}`);
 }
 
@@ -122,13 +134,9 @@ export async function getProperty(id: string): Promise<Result<Property>> {
   return request(`/properties/${encodeURIComponent(id)}`);
 }
 
-/** Operator only. The backend checks the session cookie. */
+/** Operator only. */
 export function createProperty(input: CreatePropertyInput): Promise<Result<Property>> {
-  return request('/properties', {
-    method: 'POST',
-    credentials: 'include',
-    body: JSON.stringify(input),
-  });
+  return authorizedRequest('/properties', { method: 'POST', body: JSON.stringify(input) });
 }
 
 // ----------------------------------------------------------------- portfolio
@@ -149,47 +157,44 @@ export async function getTransactionHistory(
   return request(`/portfolio/${encodeURIComponent(walletAddress)}/history?${params.toString()}`);
 }
 
-// ------------------------------------------------------------------ operator
+// ---------------------------------------------------------------------- auth
 
 export interface CurrentUser {
-  id: string;
+  publicKey: string;
   role: 'investor' | 'operator';
 }
 
+export function requestChallenge(
+  publicKey: string,
+): Promise<Result<{ nonce: string; expiresAt: string }>> {
+  return request('/auth/challenge', { method: 'POST', body: JSON.stringify({ publicKey }) });
+}
+
+export function verifyChallenge(input: {
+  publicKey: string;
+  nonce: string;
+  signature: string;
+}): Promise<Result<CurrentUser & { token: string; expiresAt: string }>> {
+  return request('/auth/verify', { method: 'POST', body: JSON.stringify(input) });
+}
+
 export function getCurrentUser(): Promise<Result<CurrentUser>> {
-  return request('/auth/me', { credentials: 'include' });
+  return authorizedRequest('/auth/me');
 }
 
-export interface KycSubmission {
-  id: string;
-  investorId: string;
-  investorName?: string;
-  investorEmail?: string;
-  status: 'pending' | 'approved' | 'rejected';
-  submittedAt: string;
-  note?: string;
+// ------------------------------------------------------------------ operator
+
+export function listPendingKyc(): Promise<Result<KycSubmission[]>> {
+  return authorizedRequest('/kyc?status=pending');
 }
 
-export function listPendingKyc(): Promise<Result<Paginated<KycSubmission>>> {
-  return request('/operator/kyc?status=pending', { credentials: 'include' });
-}
-
-function reviewKyc(
+export function reviewKyc(
   id: string,
-  action: 'approve' | 'reject',
-  note?: string,
+  status: KycDecision,
+  notes?: string,
 ): Promise<Result<KycSubmission>> {
-  return request(`/operator/kyc/${encodeURIComponent(id)}/${action}`, {
+  return authorizedRequest(`/kyc/${encodeURIComponent(id)}/review`, {
     method: 'POST',
-    credentials: 'include',
-    body: JSON.stringify(note ? { note } : {}),
+    body: JSON.stringify({ status, notes: notes ?? null }),
   });
-}
-
-export function approveKyc(id: string, note?: string): Promise<Result<KycSubmission>> {
-  return reviewKyc(id, 'approve', note);
-}
-
-export function rejectKyc(id: string, note?: string): Promise<Result<KycSubmission>> {
-  return reviewKyc(id, 'reject', note);
 }

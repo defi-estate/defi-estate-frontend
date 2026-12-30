@@ -43,6 +43,8 @@ function NewPropertyForm() {
     () =>
       createPropertyFormSchema({
         required: t('validation.required'),
+        tooShort: (min) => t('validation.tooShort', { min }),
+        countryCode: t('validation.countryCode'),
         positive: t('validation.positive'),
         wholeNumber: t('validation.wholeNumber'),
         percent: t('validation.percent'),
@@ -60,7 +62,9 @@ function NewPropertyForm() {
     defaultValues: {
       name: '',
       description: '',
-      location: '',
+      address: '',
+      city: '',
+      country: '',
       valuation: '',
       totalShares: '',
       expectedYield: '',
@@ -98,9 +102,20 @@ function NewPropertyForm() {
             <Textarea rows={4} {...register('description')} />
           </Field>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={t('fields.location')} error={errors.location?.message}>
-              <Input autoComplete="off" {...register('location')} />
+          <Field label={t('fields.address')} error={errors.address?.message}>
+            <Input autoComplete="off" {...register('address')} />
+          </Field>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <Field label={t('fields.city')} error={errors.city?.message}>
+              <Input autoComplete="off" {...register('city')} />
+            </Field>
+            <Field
+              label={t('fields.country')}
+              hint={t('countryHint')}
+              error={errors.country?.message}
+            >
+              <Input autoComplete="off" maxLength={2} {...register('country')} />
             </Field>
             <Field label={t('fields.type')} error={errors.type?.message}>
               <Select defaultValue="" {...register('type')}>
