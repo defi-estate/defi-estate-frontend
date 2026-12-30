@@ -29,6 +29,10 @@
     "network": "Network: {network}",
     "disclaimer": "Yields are estimates, not guarantees. Property values and rental income can go down as well as up."
   },
+  "demo": {
+    "label": "Demo notice",
+    "body": "Demo: these properties are fictional and nothing here is for sale. The contracts run on Stellar testnet."
+  },
   "wallet": {
     "connect": "Connect wallet",
     "connecting": "Connecting…",

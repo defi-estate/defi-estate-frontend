@@ -23,6 +23,11 @@ test('property list shows cards', async ({ page }) => {
   await expect(page.getByRole('heading', { name: PORTO.name })).toBeVisible();
 });
 
+test('mock mode is labelled as a demo', async ({ page }) => {
+  await page.goto('/en');
+  await expect(page.getByText(/these properties are fictional/)).toBeVisible();
+});
+
 test('filters the list by city through the query string', async ({ page }) => {
   await page.goto('/en/properties');
   await page.getByLabel('City').fill('Porto');

@@ -29,6 +29,10 @@
     "network": "Red: {network}",
     "disclaimer": "Los rendimientos son estimaciones, no garantías. El valor de los inmuebles y los ingresos por alquiler pueden subir o bajar."
   },
+  "demo": {
+    "label": "Aviso de demostración",
+    "body": "Demostración: estas propiedades son ficticias y nada está a la venta. Los contratos funcionan en la testnet de Stellar."
+  },
   "wallet": {
     "connect": "Conectar billetera",
     "connecting": "Conectando…",
