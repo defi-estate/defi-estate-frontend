@@ -5,7 +5,7 @@ import type { Property, PropertyStatus } from '@/shared';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { Link } from '@/i18n/routing';
-import { formatBps, formatUsdCents } from '@/lib/format';
+import { formatBps, formatCountryName, formatUsdCents } from '@/lib/format';
 
 const STATUS_VARIANT: Record<PropertyStatus, BadgeVariant> = {
   draft: 'neutral',
@@ -48,7 +48,7 @@ export function PropertyCard({ property }: { property: Property }) {
         </div>
         <p className="text-muted flex items-center gap-1 text-sm">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-          {city}, {country} · {tType(property.type)}
+          {city}, {formatCountryName(country, locale)} · {tType(property.type)}
         </p>
         <div className="mt-auto flex justify-between gap-2 text-sm">
           <span>
